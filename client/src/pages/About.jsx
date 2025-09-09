@@ -1,8 +1,8 @@
-import React from 'react';
-import styled from 'styled-components';
-import { Link } from 'react-router-dom';
-import { FaLeaf, FaBrain, FaChartLine } from 'react-icons/fa';
-import BackButton from '../components/BackButton';
+import React from "react";
+import styled from "styled-components";
+import { Link } from "react-router-dom";
+import { FaLeaf, FaBrain, FaChartLine } from "react-icons/fa";
+import BackButton from "../components/BackButton";
 
 const PageContainer = styled.div`
   padding: 2rem;
@@ -95,17 +95,20 @@ const features = [
   {
     icon: <FaLeaf />,
     title: "Swasth Living",
-    description: "Our platform helps you make informed decisions about your nutrition using traditional Indian knowledge combined with modern science."
+    description:
+      "Our platform helps you make informed decisions about your nutrition using traditional Indian knowledge combined with modern science.",
   },
   {
     icon: <FaBrain />,
     title: "Smart Nutrition",
-    description: "Advanced algorithms analyze your preferences, regional tastes, and health goals to create personalized Indian meal plans."
+    description:
+      "Advanced algorithms analyze your preferences, regional tastes, and health goals to create personalized Indian meal plans.",
   },
   {
     icon: <FaChartLine />,
     title: "Track Your Wellness Journey",
-    description: "Monitor your nutrition progress with detailed analytics focused on Indian dietary patterns and seasonal eating habits."
+    description:
+      "Monitor your nutrition progress with detailed analytics focused on Indian dietary patterns and seasonal eating habits.",
   },
 ];
 
@@ -116,8 +119,9 @@ export default function About() {
       <HeroSection>
         <Title>About MetaMeal</Title>
         <Subtitle>
-          MetaMeal is your personal nutrition companion rooted in Indian culinary wisdom, powered by ai 
-          to help you achieve your swasthya (health) and wellness goals through personalized meal planning.
+          MetaMeal is your personal nutrition companion rooted in Indian
+          culinary wisdom, powered by ai to help you achieve your swasthya
+          (health) and wellness goals through personalized meal planning.
         </Subtitle>
         <CTAButton to="/register">Get Started</CTAButton>
       </HeroSection>
@@ -135,4 +139,4 @@ export default function About() {
       </FeaturesGrid>
     </PageContainer>
   );
-} 
+}

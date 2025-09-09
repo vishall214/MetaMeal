@@ -1,11 +1,19 @@
-import React, { useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { TextPlugin } from 'gsap/TextPlugin';
-import Button from '../components/Button';
-import { FaUtensils, FaBrain, FaChartLine, FaShieldAlt, FaClock, FaHeart, FaArrowRight } from 'react-icons/fa';
-import Navbar from '../components/navbar';
+import React, { useEffect, useRef } from "react";
+import styled, { keyframes } from "styled-components";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { TextPlugin } from "gsap/TextPlugin";
+import Button from "../components/Button";
+import {
+  FaUtensils,
+  FaBrain,
+  FaChartLine,
+  FaShieldAlt,
+  FaClock,
+  FaHeart,
+  FaArrowRight,
+} from "react-icons/fa";
+import Navbar from "../components/navbar";
 
 // Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger, TextPlugin);
@@ -28,24 +36,28 @@ const ParallaxBackground = styled.div`
   bottom: 0;
   background: var(--bg-gradient);
   overflow: hidden;
-  
+
   &::before,
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     width: 500px;
     height: 500px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 181, 176, 0.1) 0%, transparent 70%);
+    background: radial-gradient(
+      circle,
+      rgba(0, 181, 176, 0.1) 0%,
+      transparent 70%
+    );
     animation: ${float} 6s ease-in-out infinite;
   }
-  
+
   &::before {
     top: -250px;
     right: -250px;
     animation-delay: -2s;
   }
-  
+
   &::after {
     bottom: -250px;
     left: -250px;
@@ -78,7 +90,7 @@ const Container = styled.div`
   position: relative;
   z-index: 2;
   padding: 0 2rem;
-  
+
   @media (max-width: 768px) {
     padding: 0 1rem;
   }
@@ -89,7 +101,7 @@ const HeroGrid = styled.div`
   grid-template-columns: 1fr 1fr;
   gap: 4rem;
   align-items: center;
-  
+
   @media (max-width: 968px) {
     grid-template-columns: 1fr;
     gap: 3rem;
@@ -103,14 +115,19 @@ const HeroContent = styled.div`
     font-weight: 800;
     margin-bottom: 1.5rem;
     line-height: 1.1;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, var(--accent) 100%);
+    background: linear-gradient(
+      135deg,
+      var(--primary) 0%,
+      var(--primary-light) 50%,
+      var(--accent) 100%
+    );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
     position: relative;
-    
+
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       bottom: -10px;
       left: 0;
@@ -118,7 +135,7 @@ const HeroContent = styled.div`
       height: 4px;
       background: var(--primary-gradient);
       border-radius: 2px;
-      
+
       @media (max-width: 968px) {
         left: 50%;
         transform: translateX(-50%);
@@ -132,7 +149,7 @@ const HeroContent = styled.div`
     color: var(--text-secondary);
     line-height: 1.7;
     max-width: 500px;
-    
+
     @media (max-width: 968px) {
       margin: 0 auto 2.5rem;
     }
@@ -143,7 +160,7 @@ const ButtonGroup = styled.div`
   display: flex;
   gap: 1rem;
   margin-bottom: 3rem;
-  
+
   @media (max-width: 768px) {
     flex-direction: column;
     align-items: center;
@@ -152,14 +169,18 @@ const ButtonGroup = styled.div`
 
 const HeroVisual = styled.div`
   position: relative;
-  
+
   @media (max-width: 968px) {
     order: -1;
   }
 `;
 
 const FloatingCard = styled.div`
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
   backdrop-filter: blur(25px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius-xl);
@@ -169,19 +190,19 @@ const FloatingCard = styled.div`
   transition: all var(--transition);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   min-width: 200px;
-  
+
   &:nth-child(2) {
     top: 15%;
     right: 0%;
     transform: rotate(-1deg);
   }
-  
+
   &:nth-child(3) {
     bottom: 40%;
     left: -5%;
     transform: rotate(1deg);
   }
-  
+
   &:nth-child(4) {
     top: 60%;
     right: 25%;
@@ -192,7 +213,11 @@ const FloatingCard = styled.div`
     transform: scale(1.02) rotate(0deg) !important;
     border-color: rgba(0, 181, 176, 0.5);
     box-shadow: 0 12px 40px rgba(0, 181, 176, 0.15);
-    background: linear-gradient(135deg, rgba(0, 181, 176, 0.1) 0%, rgba(255, 255, 255, 0.08) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba(0, 181, 176, 0.1) 0%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
   }
 
   .card-header {
@@ -200,12 +225,12 @@ const FloatingCard = styled.div`
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 0.75rem;
-    
+
     .emoji {
       font-size: 1.5rem;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
     }
-    
+
     .title {
       font-weight: 600;
       color: var(--text-primary);
@@ -220,7 +245,7 @@ const FloatingCard = styled.div`
       color: var(--primary-light);
       margin-bottom: 0.25rem;
     }
-    
+
     .description {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -235,7 +260,7 @@ const FloatingCard = styled.div`
     border-radius: 2px;
     margin-top: 0.5rem;
     overflow: hidden;
-    
+
     .progress-fill {
       height: 100%;
       background: var(--primary-gradient);
@@ -255,54 +280,68 @@ const MainVisual = styled.div`
   align-items: center;
   justify-content: center;
   position: relative;
-  
+
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: -20px;
     border-radius: 50%;
-    background: conic-gradient(from 0deg, var(--primary), var(--accent), var(--primary));
+    background: conic-gradient(
+      from 0deg,
+      var(--primary),
+      var(--accent),
+      var(--primary)
+    );
     animation: spin 20s linear infinite;
     z-index: -1;
     opacity: 0.3;
   }
 
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: -40px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 181, 176, 0.1) 0%, transparent 70%);
+    background: radial-gradient(
+      circle,
+      rgba(0, 181, 176, 0.1) 0%,
+      transparent 70%
+    );
     animation: pulseGlow 4s ease-in-out infinite;
     z-index: -2;
   }
-  
+
   @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   @keyframes pulseGlow {
-    0%, 100% { 
+    0%,
+    100% {
       transform: scale(1);
       opacity: 0.3;
     }
-    50% { 
+    50% {
       transform: scale(1.1);
       opacity: 0.6;
     }
   }
-  
+
   .icon {
     font-size: 8rem;
     color: white;
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
   }
-  
+
   @media (max-width: 768px) {
     width: 300px;
     height: 300px;
-    
+
     .icon {
       font-size: 6rem;
     }
@@ -313,15 +352,20 @@ const FeaturesSection = styled.section`
   padding: 8rem 0;
   background: var(--bg-dark);
   position: relative;
-  
+
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--primary),
+      transparent
+    );
   }
 `;
 
@@ -365,7 +409,7 @@ const FeatureGrid = styled.div`
   grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
   gap: 2rem;
   margin-top: 4rem;
-  
+
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
     gap: 1.5rem;
@@ -383,7 +427,7 @@ const FeatureCard = styled.div`
   overflow: hidden;
 
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
@@ -397,11 +441,11 @@ const FeatureCard = styled.div`
   &:hover {
     border-color: var(--primary);
     box-shadow: var(--shadow-lg), var(--shadow-glow);
-    
+
     &::before {
       transform: scaleX(1);
     }
-    
+
     .icon {
       transform: scale(1.1);
       color: var(--primary-light);
@@ -427,7 +471,7 @@ const FeatureCard = styled.div`
     line-height: 1.7;
     margin-bottom: 1.5rem;
   }
-  
+
   .learn-more {
     display: inline-flex;
     align-items: center;
@@ -438,7 +482,7 @@ const FeatureCard = styled.div`
     text-transform: uppercase;
     letter-spacing: 0.5px;
     transition: all var(--transition);
-    
+
     &:hover {
       gap: 1rem;
       color: var(--primary-light);
@@ -450,39 +494,45 @@ const features = [
   {
     icon: <FaUtensils />,
     title: "Indian Meal Planning",
-    description: "Create weekly meal plans with authentic Indian recipes based on your regional preferences, dietary traditions, and nutritional goals. From North Indian thalis to South Indian filter coffee.",
-    delay: "0.1s"
+    description:
+      "Create weekly meal plans with authentic Indian recipes based on your regional preferences, dietary traditions, and nutritional goals. From North Indian thalis to South Indian filter coffee.",
+    delay: "0.1s",
   },
   {
     icon: <FaBrain />,
     title: "Intelligent Food Recommendations",
-    description: "Get meal suggestions rooted in Indian culinary wisdom that match your taste preferences, dietary restrictions, and seasonal ingredients using intelligent algorithms.",
-    delay: "0.2s"
+    description:
+      "Get meal suggestions rooted in Indian culinary wisdom that match your taste preferences, dietary restrictions, and seasonal ingredients using intelligent algorithms.",
+    delay: "0.2s",
   },
   {
     icon: <FaChartLine />,
     title: "Nutrition Tracking",
-    description: "Monitor your daily nutrient intake with detailed information about Indian foods - from dals and sabzis to rotis and rice. Track your progress toward balanced Indian nutrition.",
-    delay: "0.3s"
+    description:
+      "Monitor your daily nutrient intake with detailed information about Indian foods - from dals and sabzis to rotis and rice. Track your progress toward balanced Indian nutrition.",
+    delay: "0.3s",
   },
   {
     icon: <FaShieldAlt />,
     title: "Dietary Management",
-    description: "Manage food allergies, intolerances, and dietary restrictions while staying true to Indian cooking traditions. Get alternatives for ghee, paneer, wheat, and other common ingredients.",
-    delay: "0.4s"
+    description:
+      "Manage food allergies, intolerances, and dietary restrictions while staying true to Indian cooking traditions. Get alternatives for ghee, paneer, wheat, and other common ingredients.",
+    delay: "0.4s",
   },
   {
     icon: <FaClock />,
     title: "Ghar Ka Khana Made Easy",
-    description: "Streamline Indian meal preparation with organized grocery lists for local bazaars, prep schedules for Indian cooking, and time-saving tips for tadkas and masalas.",
-    delay: "0.5s"
+    description:
+      "Streamline Indian meal preparation with organized grocery lists for local bazaars, prep schedules for Indian cooking, and time-saving tips for tadkas and masalas.",
+    delay: "0.5s",
   },
   {
     icon: <FaHeart />,
     title: "Swasth Bharat Focused",
-    description: "Build sustainable eating habits with balanced Indian nutrition plans designed to support your long-term wellness goals while celebrating our food heritage.",
-    delay: "0.6s"
-  }
+    description:
+      "Build sustainable eating habits with balanced Indian nutrition plans designed to support your long-term wellness goals while celebrating our food heritage.",
+    delay: "0.6s",
+  },
 ];
 
 const Landing = () => {
@@ -503,10 +553,10 @@ const Landing = () => {
       const createParticles = () => {
         if (backgroundRef.current) {
           for (let i = 0; i < 8; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.top = Math.random() * 100 + '%';
+            const particle = document.createElement("div");
+            particle.className = "particle";
+            particle.style.left = Math.random() * 100 + "%";
+            particle.style.top = Math.random() * 100 + "%";
             backgroundRef.current.appendChild(particle);
             particlesRef.current.push(particle);
 
@@ -518,7 +568,7 @@ const Landing = () => {
               repeat: -1,
               yoyo: true,
               ease: "power1.inOut",
-              delay: Math.random() * 8
+              delay: Math.random() * 8,
             });
 
             gsap.to(particle, {
@@ -528,7 +578,7 @@ const Landing = () => {
               repeat: -1,
               yoyo: true,
               ease: "power2.inOut",
-              delay: Math.random() * 5
+              delay: Math.random() * 5,
             });
           }
         }
@@ -536,51 +586,66 @@ const Landing = () => {
 
       createParticles();
       // Initial setup - hide elements
-      gsap.set([heroContentRef.current, heroVisualRef.current], { opacity: 0, y: 50 });
+      gsap.set([heroContentRef.current, heroVisualRef.current], {
+        opacity: 0,
+        y: 50,
+      });
       gsap.set(floatingCardsRef.current, { opacity: 0, scale: 0.8 });
 
       // Hero entrance animation timeline
       const heroTl = gsap.timeline({ delay: 0.5 });
-      
+
       heroTl
         .to(heroContentRef.current, {
           opacity: 1,
           y: 0,
           duration: 1,
-          ease: "power3.out"
+          ease: "power3.out",
         })
-        .to(heroVisualRef.current, {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: "power3.out"
-        }, "-=0.5")
-        .to(floatingCardsRef.current, {
-          opacity: 1,
-          scale: 1,
-          duration: 0.8,
-          stagger: 0.2,
-          ease: "back.out(1.7)"
-        }, "-=0.3");
+        .to(
+          heroVisualRef.current,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: "power3.out",
+          },
+          "-=0.5"
+        )
+        .to(
+          floatingCardsRef.current,
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "back.out(1.7)",
+          },
+          "-=0.3"
+        );
 
       // Continuous floating animation for cards with subtle movement
       floatingCardsRef.current.forEach((card, index) => {
         if (card) {
           // Initial entrance animation
-          gsap.fromTo(card, {
-            opacity: 0,
-            scale: 0.9,
-            rotation: index % 2 === 0 ? -3 : 3,
-            y: 30
-          }, {
-            opacity: 1,
-            scale: 1,
-            rotation: index === 0 ? -2 : index === 1 ? 1 : -1,
-            y: 0,
-            duration: 1,
-            delay: 0.8 + (index * 0.15),
-            ease: "power2.out"
-          });
+          gsap.fromTo(
+            card,
+            {
+              opacity: 0,
+              scale: 0.9,
+              rotation: index % 2 === 0 ? -3 : 3,
+              y: 30,
+            },
+            {
+              opacity: 1,
+              scale: 1,
+              rotation: index === 0 ? -2 : index === 1 ? 1 : -1,
+              y: 0,
+              duration: 1,
+              delay: 0.8 + index * 0.15,
+              ease: "power2.out",
+            }
+          );
 
           // Subtle floating movement
           gsap.to(card, {
@@ -590,7 +655,7 @@ const Landing = () => {
             repeat: -1,
             yoyo: true,
             ease: "power1.inOut",
-            delay: index * 1
+            delay: index * 1,
           });
 
           // Gentle breathing effect
@@ -600,17 +665,19 @@ const Landing = () => {
             repeat: -1,
             yoyo: true,
             ease: "power2.inOut",
-            delay: index * 0.8
+            delay: index * 0.8,
           });
 
           // Subtle rotation
           gsap.to(card, {
-            rotation: `random(${index === 0 ? -3 : index === 1 ? -1 : -2}, ${index === 0 ? -1 : index === 1 ? 2 : 1})`,
+            rotation: `random(${index === 0 ? -3 : index === 1 ? -1 : -2}, ${
+              index === 0 ? -1 : index === 1 ? 2 : 1
+            })`,
             duration: "random(8, 12)",
             repeat: -1,
             yoyo: true,
             ease: "power1.inOut",
-            delay: index * 1.2
+            delay: index * 1.2,
           });
 
           // Enhanced hover interactions
@@ -620,7 +687,7 @@ const Landing = () => {
               rotation: 0,
               y: -5,
               duration: 0.3,
-              ease: "power2.out"
+              ease: "power2.out",
             });
           };
 
@@ -630,28 +697,32 @@ const Landing = () => {
               rotation: index === 0 ? -2 : index === 1 ? 1 : -1,
               y: 0,
               duration: 0.3,
-              ease: "power2.out"
+              ease: "power2.out",
             });
           };
 
-          card.addEventListener('mouseenter', handleMouseEnter);
-          card.addEventListener('mouseleave', handleMouseLeave);
+          card.addEventListener("mouseenter", handleMouseEnter);
+          card.addEventListener("mouseleave", handleMouseLeave);
         }
       });
 
       // Enhanced main visual animation - more subtle
       if (mainVisualRef.current) {
         // Entrance animation
-        gsap.fromTo(mainVisualRef.current, {
-          scale: 0.95,
-          opacity: 0
-        }, {
-          scale: 1,
-          opacity: 1,
-          duration: 1.2,
-          delay: 0.5,
-          ease: "power2.out"
-        });
+        gsap.fromTo(
+          mainVisualRef.current,
+          {
+            scale: 0.95,
+            opacity: 0,
+          },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 1.2,
+            delay: 0.5,
+            ease: "power2.out",
+          }
+        );
 
         // Subtle breathing effect
         gsap.to(mainVisualRef.current, {
@@ -659,18 +730,18 @@ const Landing = () => {
           duration: 4,
           repeat: -1,
           yoyo: true,
-          ease: "power2.inOut"
+          ease: "power2.inOut",
         });
 
         // Very subtle icon animation
-        const icon = mainVisualRef.current.querySelector('.icon');
+        const icon = mainVisualRef.current.querySelector(".icon");
         if (icon) {
           gsap.to(icon, {
             rotation: 2,
             duration: 8,
             repeat: -1,
             yoyo: true,
-            ease: "power1.inOut"
+            ease: "power1.inOut",
           });
         }
       }
@@ -684,8 +755,8 @@ const Landing = () => {
             trigger: backgroundRef.current,
             start: "top bottom",
             end: "bottom top",
-            scrub: true
-          }
+            scrub: true,
+          },
         });
       }
 
@@ -693,11 +764,12 @@ const Landing = () => {
       if (featureCardsRef.current.length > 0) {
         featureCardsRef.current.forEach((card, index) => {
           if (card) {
-            gsap.fromTo(card, 
+            gsap.fromTo(
+              card,
               {
                 opacity: 0,
                 y: 100,
-                scale: 0.9
+                scale: 0.9,
               },
               {
                 opacity: 1,
@@ -709,8 +781,8 @@ const Landing = () => {
                   trigger: card,
                   start: "top 85%",
                   end: "bottom 15%",
-                  toggleActions: "play none none reverse"
-                }
+                  toggleActions: "play none none reverse",
+                },
               }
             );
 
@@ -720,7 +792,7 @@ const Landing = () => {
                 y: -10,
                 scale: 1.02,
                 duration: 0.3,
-                ease: "power2.out"
+                ease: "power2.out",
               });
             };
 
@@ -729,17 +801,17 @@ const Landing = () => {
                 y: 0,
                 scale: 1,
                 duration: 0.3,
-                ease: "power2.out"
+                ease: "power2.out",
               });
             };
 
-            card.addEventListener('mouseenter', handleMouseEnter);
-            card.addEventListener('mouseleave', handleMouseLeave);
+            card.addEventListener("mouseenter", handleMouseEnter);
+            card.addEventListener("mouseleave", handleMouseLeave);
 
             // Cleanup listeners
             return () => {
-              card.removeEventListener('mouseenter', handleMouseEnter);
-              card.removeEventListener('mouseleave', handleMouseLeave);
+              card.removeEventListener("mouseenter", handleMouseEnter);
+              card.removeEventListener("mouseleave", handleMouseLeave);
             };
           }
         });
@@ -747,10 +819,11 @@ const Landing = () => {
 
       // CTA section animation
       if (ctaRef.current) {
-        gsap.fromTo(ctaRef.current,
+        gsap.fromTo(
+          ctaRef.current,
           {
             opacity: 0,
-            y: 50
+            y: 50,
           },
           {
             opacity: 1,
@@ -761,18 +834,17 @@ const Landing = () => {
               trigger: ctaRef.current,
               start: "top 85%",
               end: "bottom 15%",
-              toggleActions: "play none none reverse"
-            }
+              toggleActions: "play none none reverse",
+            },
           }
         );
       }
-
     }, heroRef);
 
     return () => {
       ctx.revert();
       // Clean up particles
-      particlesRef.current.forEach(particle => {
+      particlesRef.current.forEach((particle) => {
         if (particle && particle.parentNode) {
           particle.parentNode.removeChild(particle);
         }
@@ -791,8 +863,11 @@ const Landing = () => {
             <HeroContent ref={heroContentRef}>
               <h1>Smart Indian Nutrition</h1>
               <p>
-                Plan your meals rooted in Indian culinary wisdom. Track your nutrition goals and build healthy eating habits 
-                with personalized desi meal recommendations tailored to your taste, and dietary traditions - from Punjabi tadka, Telangana pachadlu to Tamilnadu rasam.
+                Plan your meals rooted in Indian culinary wisdom. Track your
+                nutrition goals and build healthy eating habits with
+                personalized desi meal recommendations tailored to your taste,
+                and dietary traditions - from Punjabi tadka, Telangana pachadlu
+                to Tamilnadu rasam.
               </p>
               <ButtonGroup>
                 <Button to="/register" variant="primary" size="lg">
@@ -803,24 +878,26 @@ const Landing = () => {
                 </Button>
               </ButtonGroup>
             </HeroContent>
-            
+
             <HeroVisual ref={heroVisualRef}>
               <MainVisual ref={mainVisualRef}>
                 <FaUtensils className="icon" />
               </MainVisual>
-              
-              <FloatingCard ref={el => floatingCardsRef.current[0] = el}>
+
+              <FloatingCard ref={(el) => (floatingCardsRef.current[0] = el)}>
                 <div className="card-header">
                   <span className="emoji">🥗</span>
                   <span className="title">Today's Meal</span>
                 </div>
                 <div className="card-content">
                   <div className="value">Dal Tadka Thali</div>
-                  <div className="description">High protein, balanced nutrition</div>
+                  <div className="description">
+                    High protein, balanced nutrition
+                  </div>
                 </div>
               </FloatingCard>
 
-              <FloatingCard ref={el => floatingCardsRef.current[1] = el}>
+              <FloatingCard ref={(el) => (floatingCardsRef.current[1] = el)}>
                 <div className="card-header">
                   <span className="emoji">📊</span>
                   <span className="title">Weekly Progress</span>
@@ -829,12 +906,15 @@ const Landing = () => {
                   <div className="value">85%</div>
                   <div className="description">Nutrition goals achieved</div>
                   <div className="progress-bar">
-                    <div className="progress-fill" style={{width: '85%'}}></div>
+                    <div
+                      className="progress-fill"
+                      style={{ width: "85%" }}
+                    ></div>
                   </div>
                 </div>
               </FloatingCard>
 
-              <FloatingCard ref={el => floatingCardsRef.current[2] = el}>
+              <FloatingCard ref={(el) => (floatingCardsRef.current[2] = el)}>
                 <div className="card-header">
                   <span className="emoji">⚡</span>
                   <span className="title">Daily Calories</span>
@@ -843,7 +923,10 @@ const Landing = () => {
                   <div className="value">1,847 / 2,100</div>
                   <div className="description">253 calories remaining</div>
                   <div className="progress-bar">
-                    <div className="progress-fill" style={{width: '88%'}}></div>
+                    <div
+                      className="progress-fill"
+                      style={{ width: "88%" }}
+                    ></div>
                   </div>
                 </div>
               </FloatingCard>
@@ -858,16 +941,17 @@ const Landing = () => {
             <div className="badge">Features</div>
             <h2>Tools for healthy eating</h2>
             <p>
-              Discover the features that help you plan meals, track nutrition, and build sustainable eating habits.
+              Discover the features that help you plan meals, track nutrition,
+              and build sustainable eating habits.
             </p>
           </SectionHeader>
-          
+
           <FeatureGrid>
             {features.map((feature, index) => (
-              <FeatureCard 
-                key={index} 
+              <FeatureCard
+                key={index}
                 delay={feature.delay}
-                ref={el => featureCardsRef.current[index] = el}
+                ref={(el) => (featureCardsRef.current[index] = el)}
               >
                 <div className="icon">{feature.icon}</div>
                 <h3>{feature.title}</h3>
@@ -880,40 +964,53 @@ const Landing = () => {
           </FeatureGrid>
         </Container>
       </FeaturesSection>
-      
-      <FeaturesSection style={{ background: 'rgba(0, 181, 176, 0.03)' }}>
+
+      <FeaturesSection style={{ background: "rgba(0, 181, 176, 0.03)" }}>
         <Container>
           <SectionHeader>
             <div className="badge">Indian Foods Database</div>
             <h2>Comprehensive Cuisine Database</h2>
             <p>
-              With our collection of over 350 authentic Indian recipes and dishes with detailed nutritional information.
+              With our collection of over 350 authentic Indian recipes and
+              dishes with detailed nutritional information.
             </p>
           </SectionHeader>
-          
+
           <FeatureGrid>
             <FeatureCard delay="0.1s">
               <div className="icon">🍛</div>
               <h3>Regional Specialties</h3>
-              <p>From kashmiri mirchi to karnataka sambar, discover authentic recipes from all Indian states with traditional cooking methods and nutritional profiles.</p>
+              <p>
+                From kashmiri mirchi to karnataka sambar, discover authentic
+                recipes from all Indian states with traditional cooking methods
+                and nutritional profiles.
+              </p>
               <div className="learn-more">
                 Explore Recipes <FaArrowRight />
               </div>
             </FeatureCard>
-            
+
             <FeatureCard delay="0.2s">
               <div className="icon">🥘</div>
               <h3>Street Food & Snacks</h3>
-              <p>Get nutritional information for your favorite chaat, vada pav, dosa, and other Indian street foods with healthy preparation alternatives.</p>
+              <p>
+                Get nutritional information for your favorite chaat, vada pav,
+                dosa, and other Indian street foods with healthy preparation
+                alternatives.
+              </p>
               <div className="learn-more">
                 View Snacks <FaArrowRight />
               </div>
             </FeatureCard>
-            
+
             <FeatureCard delay="0.3s">
               <div className="icon">🌾</div>
               <h3>Traditional Ingredients</h3>
-              <p>Learn about the nutritional benefits of traditional Indian ingredients like turmeric, cumin, fenugreek, and seasonal vegetables.</p>
+              <p>
+                Learn about the nutritional benefits of traditional Indian
+                ingredients like turmeric, cumin, fenugreek, and seasonal
+                vegetables.
+              </p>
               <div className="learn-more">
                 Discover More <FaArrowRight />
               </div>

@@ -1,27 +1,27 @@
-const Food = require('../models/Food');
-const User = require('../models/User');
+const Food = require("../models/Food");
+const User = require("../models/User");
 
 // Get all meals
 const getMeals = async (req, res) => {
   try {
     const { search, course, page = 1, limit = 20 } = req.query;
     let query = {};
-    
+
     // Handle search by name (case-insensitive)
     if (search && search.trim()) {
-      query.name = { $regex: search.trim(), $options: 'i' };
+      query.name = { $regex: search.trim(), $options: "i" };
     }
-    
+
     // Handle course/category filter
     if (course && course.trim()) {
       query.course = course.toLowerCase().trim();
     }
-    
+
     // Calculate pagination
     const pageNum = parseInt(page);
     const limitNum = Math.min(parseInt(limit), 50); // OPTIMIZATION: Cap limit to prevent large queries
     const skip = (pageNum - 1) * limitNum;
-    
+
     // OPTIMIZATION: Use parallel queries for count and data
     const [total, meals] = await Promise.all([
       Food.countDocuments(query),
@@ -32,24 +32,24 @@ const getMeals = async (req, res) => {
         nutritionalInfo: 1,
         preparationTime: 1,
         image: 1,
-        createdAt: 1
+        createdAt: 1,
       })
-      .skip(skip)
-      .limit(limitNum)
-      .sort({ createdAt: -1 }) // Sort by newest first
-      .lean() // OPTIMIZATION: Return plain objects instead of Mongoose documents
+        .skip(skip)
+        .limit(limitNum)
+        .sort({ createdAt: -1 }) // Sort by newest first
+        .lean(), // OPTIMIZATION: Return plain objects instead of Mongoose documents
     ]);
-    
+
     // Return with pagination info
     res.json({
       meals,
       total,
       page: pageNum,
       totalPages: Math.ceil(total / limitNum),
-      hasMore: skip + meals.length < total
+      hasMore: skip + meals.length < total,
     });
   } catch (error) {
-    console.error('Error in getMeals:', error);
+    console.error("Error in getMeals:", error);
     res.status(500).json({ message: error.message });
   }
 };
@@ -59,7 +59,7 @@ const getMeal = async (req, res) => {
   try {
     const meal = await Food.findById(req.params.id);
     if (!meal) {
-      return res.status(404).json({ message: 'Meal not found' });
+      return res.status(404).json({ message: "Meal not found" });
     }
     res.json(meal);
   } catch (error) {
@@ -74,7 +74,7 @@ const searchMeals = async (req, res) => {
     let query = {};
 
     if (name) {
-      query.name = { $regex: name, $options: 'i' };
+      query.name = { $regex: name, $options: "i" };
     }
 
     if (course) {
@@ -82,11 +82,13 @@ const searchMeals = async (req, res) => {
     }
 
     const meals = await Food.find(query);
-    
+
     if (meals.length === 0) {
-      return res.status(404).json({ message: 'No meals found matching your criteria' });
+      return res
+        .status(404)
+        .json({ message: "No meals found matching your criteria" });
     }
-    
+
     res.json(meals);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -98,7 +100,7 @@ const createMeal = async (req, res) => {
   try {
     const meal = await Food.create({
       ...req.body,
-      user: req.user.id
+      user: req.user.id,
     });
     res.status(201).json(meal);
   } catch (error) {
@@ -111,12 +113,14 @@ const updateMeal = async (req, res) => {
   try {
     const meal = await Food.findById(req.params.id);
     if (!meal) {
-      return res.status(404).json({ message: 'Meal not found' });
+      return res.status(404).json({ message: "Meal not found" });
     }
 
     // Check if user is the owner of the meal
     if (meal.user.toString() !== req.user.id) {
-      return res.status(401).json({ message: 'Not authorized to update this meal' });
+      return res
+        .status(401)
+        .json({ message: "Not authorized to update this meal" });
     }
 
     const updatedMeal = await Food.findByIdAndUpdate(
@@ -136,16 +140,18 @@ const deleteMeal = async (req, res) => {
   try {
     const meal = await Food.findById(req.params.id);
     if (!meal) {
-      return res.status(404).json({ message: 'Meal not found' });
+      return res.status(404).json({ message: "Meal not found" });
     }
 
     // Check if user is the owner of the meal
     if (meal.user.toString() !== req.user.id) {
-      return res.status(401).json({ message: 'Not authorized to delete this meal' });
+      return res
+        .status(401)
+        .json({ message: "Not authorized to delete this meal" });
     }
 
     await meal.remove();
-    res.json({ message: 'Meal removed' });
+    res.json({ message: "Meal removed" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -177,11 +183,11 @@ const getRandomMeal = async (req, res) => {
     const count = await Food.countDocuments();
     const random = Math.floor(Math.random() * count);
     const meal = await Food.findOne().skip(random);
-    
+
     if (!meal) {
-      return res.status(404).json({ message: 'No meals found' });
+      return res.status(404).json({ message: "No meals found" });
     }
-    
+
     res.json(meal);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -193,27 +199,24 @@ const generateMeals = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ message: "User not found" });
     }
 
     // Get user preferences
-    const {
-      calorieGoal,
-      proteinGoal,
-      carbGoal,
-      fatGoal
-    } = user.preferences;
+    const { calorieGoal, proteinGoal, carbGoal, fatGoal } = user.preferences;
 
     // Get user dietary filters
     const userFilters = user.profile?.filters || [];
-    const dietaryRestrictions = userFilters.filter(f => ['veg', 'non-veg'].includes(f));
+    const dietaryRestrictions = userFilters.filter((f) =>
+      ["veg", "non-veg"].includes(f)
+    );
 
     // Calculate meal distribution
     const mealDistribution = {
       breakfast: { calories: Math.round(calorieGoal * 0.25) }, // 25% of daily calories
-      lunch: { calories: Math.round(calorieGoal * 0.35) },     // 35% of daily calories
-      dinner: { calories: Math.round(calorieGoal * 0.30) },    // 30% of daily calories
-      snack: { calories: Math.round(calorieGoal * 0.10) }      // 10% of daily calories
+      lunch: { calories: Math.round(calorieGoal * 0.35) }, // 35% of daily calories
+      dinner: { calories: Math.round(calorieGoal * 0.3) }, // 30% of daily calories
+      snack: { calories: Math.round(calorieGoal * 0.1) }, // 10% of daily calories
     };
 
     // Find suitable meals for each category
@@ -222,14 +225,14 @@ const generateMeals = async (req, res) => {
       // Find meals that match the criteria
       const meals = await Food.find({
         category: mealType.toLowerCase(),
-        calories: { 
+        calories: {
           $gte: targets.calories * 0.9, // Within 10% of target calories
-          $lte: targets.calories * 1.1
+          $lte: targets.calories * 1.1,
         },
         // Filter out meals that don't match dietary restrictions
-        tags: { 
-          $nin: dietaryRestrictions
-        }
+        tags: {
+          $nin: dietaryRestrictions,
+        },
       }).limit(3); // Get 3 options for each meal type
 
       mealPlan[mealType] = meals;
@@ -241,10 +244,10 @@ const generateMeals = async (req, res) => {
         calories: calorieGoal,
         protein: proteinGoal,
         carbs: carbGoal,
-        fat: fatGoal
+        fat: fatGoal,
       },
       mealDistribution,
-      mealPlan
+      mealPlan,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -256,25 +259,27 @@ const getRecommendedMeals = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ message: "User not found" });
     }
 
     // Get user dietary filters
     const userFilters = user.profile?.filters || [];
-    const dietaryRestrictions = userFilters.filter(f => ['veg', 'non-veg'].includes(f));
+    const dietaryRestrictions = userFilters.filter((f) =>
+      ["veg", "non-veg"].includes(f)
+    );
     const { calorieGoal } = user.preferences;
 
     // Find meals that match user's preferences
     const meals = await Food.find({
-      calories: { 
-        $lte: Math.round(calorieGoal * 0.4) // No single meal should exceed 40% of daily calories
+      calories: {
+        $lte: Math.round(calorieGoal * 0.4), // No single meal should exceed 40% of daily calories
       },
-      tags: { 
-        $nin: dietaryRestrictions
-      }
+      tags: {
+        $nin: dietaryRestrictions,
+      },
     })
-    .sort({ calories: -1 })
-    .limit(10);
+      .sort({ calories: -1 })
+      .limit(10);
 
     res.json(meals);
   } catch (error) {
@@ -293,5 +298,5 @@ module.exports = {
   getRandomMeal,
   generateMeals,
   getRecommendedMeals,
-  searchMeals
+  searchMeals,
 };

@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import styled from 'styled-components';
-import { FaUser, FaWeight, FaExclamationTriangle } from 'react-icons/fa';
-import { useAuth } from '../contexts/AuthContext';
-import { toast } from 'react-toastify';
-import BackButton from '../components/BackButton';
-import api from '../services/api';
+import React, { useState, useEffect } from "react";
+import styled from "styled-components";
+import { FaUser, FaWeight, FaExclamationTriangle } from "react-icons/fa";
+import { useAuth } from "../contexts/AuthContext";
+import { toast } from "react-toastify";
+import BackButton from "../components/BackButton";
+import api from "../services/api";
 
 const PageContainer = styled.div`
   padding: 2rem;
@@ -43,7 +43,7 @@ const ProfileImage = styled.div`
   height: 150px;
   border-radius: 50%;
   margin: 0 auto 1.5rem;
-  background: ${props => `url(${props.image}) center/cover`};
+  background: ${(props) => `url(${props.image}) center/cover`};
   border: 3px solid var(--primary);
 `;
 
@@ -121,20 +121,20 @@ const GoalCard = styled.div`
   padding: 1.5rem;
   text-align: center;
   border: 1px solid rgba(0, 181, 176, 0.2);
-  
+
   .goal-value {
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--primary-light);
     margin-bottom: 0.5rem;
   }
-  
+
   .goal-label {
     color: var(--text-muted);
     font-size: 0.9rem;
     margin-bottom: 0.5rem;
   }
-  
+
   .goal-preview {
     color: var(--text-light);
     font-size: 0.8rem;
@@ -275,7 +275,7 @@ const WarningBanner = styled.div`
   margin-bottom: 1rem;
   text-align: center;
   font-weight: 600;
-  
+
   .warning-icon {
     margin-right: 0.5rem;
   }
@@ -284,49 +284,60 @@ const WarningBanner = styled.div`
 export default function Profile() {
   const { updateProfile } = useAuth();
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    name: "",
+    email: "",
     profile: {
-      height: '',
-      weight: '',
-      age: '',
-      gender: '',
-      activityLevel: '',
+      height: "",
+      weight: "",
+      age: "",
+      gender: "",
+      activityLevel: "",
       dietaryRestrictions: [],
       allergies: [],
       goals: [],
       healthConditions: [],
-      avatar: ''
+      avatar: "",
     },
     preferences: {
       mealTypes: [],
       cuisineTypes: [],
-      calorieGoal: '',
-      proteinGoal: '',
-      carbGoal: '',
-      fatGoal: ''
-    }
+      calorieGoal: "",
+      proteinGoal: "",
+      carbGoal: "",
+      fatGoal: "",
+    },
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [originalData, setOriginalData] = useState(null);
   const [previewGoals, setPreviewGoals] = useState(null);
-  const [showIncompleteProfileWarning, setShowIncompleteProfileWarning] = useState(false);
+  const [showIncompleteProfileWarning, setShowIncompleteProfileWarning] =
+    useState(false);
 
   // Check if profile is complete for ML recommendations
   const isProfileComplete = () => {
-    return !!(formData.profile.weight && formData.profile.height && formData.profile.age && formData.profile.gender);
+    return !!(
+      formData.profile.weight &&
+      formData.profile.height &&
+      formData.profile.age &&
+      formData.profile.gender
+    );
   };
 
   // Update this check when formData changes
   useEffect(() => {
     setShowIncompleteProfileWarning(!isProfileComplete());
-  }, [formData.profile.weight, formData.profile.height, formData.profile.age, formData.profile.gender]);
+  }, [
+    formData.profile.weight,
+    formData.profile.height,
+    formData.profile.age,
+    formData.profile.gender,
+  ]);
 
   // Helper function to calculate BMI
   const calculateBMI = (height, weight) => {
-    if (!height || !weight) return 'N/A';
+    if (!height || !weight) return "N/A";
     const heightInMeters = height / 100;
     const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
     return bmi;
@@ -334,15 +345,24 @@ export default function Profile() {
 
   // Helper function to calculate BMR
   const calculateBMR = (profile) => {
-    if (!profile.height || !profile.weight || !profile.age || !profile.gender) return 'N/A';
-    
+    if (!profile.height || !profile.weight || !profile.age || !profile.gender)
+      return "N/A";
+
     let bmr;
-    if (profile.gender === 'male') {
-      bmr = 88.362 + (13.397 * profile.weight) + (4.799 * profile.height) - (5.677 * profile.age);
+    if (profile.gender === "male") {
+      bmr =
+        88.362 +
+        13.397 * profile.weight +
+        4.799 * profile.height -
+        5.677 * profile.age;
     } else {
-      bmr = 447.593 + (9.247 * profile.weight) + (3.098 * profile.height) - (4.330 * profile.age);
+      bmr =
+        447.593 +
+        9.247 * profile.weight +
+        3.098 * profile.height -
+        4.33 * profile.age;
     }
-    
+
     return Math.round(bmr);
   };
 
@@ -350,74 +370,85 @@ export default function Profile() {
     const fetchUserProfile = async () => {
       try {
         setLoading(true);
-        const response = await api.get('/profile');
+        const response = await api.get("/profile");
         const userData = response.data;
-        
-        console.log('Raw user data from API:', userData); // Debug log
-        
+
+        console.log("Raw user data from API:", userData); // Debug log
+
         // Structure the data properly - Handle both existing and quiz-populated data
         const profileData = {
-          name: userData.name || '',
-          email: userData.email || '',
+          name: userData.name || "",
+          email: userData.email || "",
           profile: {
             // Ensure numeric values are properly handled
-            height: userData.profile?.height ? Number(userData.profile.height) : '',
-            weight: userData.profile?.weight ? Number(userData.profile.weight) : '',
-            age: userData.profile?.age ? Number(userData.profile.age) : '',
-            gender: userData.profile?.gender || '',
-            activityLevel: userData.profile?.activityLevel || '',
+            height: userData.profile?.height
+              ? Number(userData.profile.height)
+              : "",
+            weight: userData.profile?.weight
+              ? Number(userData.profile.weight)
+              : "",
+            age: userData.profile?.age ? Number(userData.profile.age) : "",
+            gender: userData.profile?.gender || "",
+            activityLevel: userData.profile?.activityLevel || "",
             // Handle arrays properly
-            dietaryRestrictions: Array.isArray(userData.profile?.dietaryRestrictions) 
-              ? userData.profile.dietaryRestrictions 
+            dietaryRestrictions: Array.isArray(
+              userData.profile?.dietaryRestrictions
+            )
+              ? userData.profile.dietaryRestrictions
               : [],
-            allergies: Array.isArray(userData.profile?.allergies) 
-              ? userData.profile.allergies 
+            allergies: Array.isArray(userData.profile?.allergies)
+              ? userData.profile.allergies
               : [],
-            goals: Array.isArray(userData.profile?.goals) 
-              ? userData.profile.goals 
+            goals: Array.isArray(userData.profile?.goals)
+              ? userData.profile.goals
               : [],
-            healthConditions: Array.isArray(userData.profile?.healthConditions) 
-              ? userData.profile.healthConditions 
+            healthConditions: Array.isArray(userData.profile?.healthConditions)
+              ? userData.profile.healthConditions
               : [],
             // Handle quiz-specific fields
-            filters: Array.isArray(userData.profile?.filters) 
-              ? userData.profile.filters 
+            filters: Array.isArray(userData.profile?.filters)
+              ? userData.profile.filters
               : [],
-            avatar: userData.profile?.avatar || ''
+            avatar: userData.profile?.avatar || "",
           },
           preferences: {
-            mealTypes: Array.isArray(userData.preferences?.mealTypes) 
-              ? userData.preferences.mealTypes 
+            mealTypes: Array.isArray(userData.preferences?.mealTypes)
+              ? userData.preferences.mealTypes
               : [],
-            cuisineTypes: Array.isArray(userData.preferences?.cuisineTypes) 
-              ? userData.preferences.cuisineTypes 
+            cuisineTypes: Array.isArray(userData.preferences?.cuisineTypes)
+              ? userData.preferences.cuisineTypes
               : [],
-            calorieGoal: userData.preferences?.calorieGoal || '',
-            proteinGoal: userData.preferences?.proteinGoal || '',
-            carbGoal: userData.preferences?.carbGoal || '',
-            fatGoal: userData.preferences?.fatGoal || ''
-          }
+            calorieGoal: userData.preferences?.calorieGoal || "",
+            proteinGoal: userData.preferences?.proteinGoal || "",
+            carbGoal: userData.preferences?.carbGoal || "",
+            fatGoal: userData.preferences?.fatGoal || "",
+          },
         };
-        
-        console.log('Structured profile data:', profileData); // Debug log
-        
+
+        console.log("Structured profile data:", profileData); // Debug log
+
         setFormData(profileData);
         setOriginalData(profileData);
-        
+
         // Check if profile is complete for ML recommendations after data is set
         setTimeout(() => {
-          const isComplete = !!(profileData.profile.weight && profileData.profile.height && profileData.profile.age && profileData.profile.gender);
+          const isComplete = !!(
+            profileData.profile.weight &&
+            profileData.profile.height &&
+            profileData.profile.age &&
+            profileData.profile.gender
+          );
           setShowIncompleteProfileWarning(!isComplete);
-          console.log('Profile complete check:', isComplete, {
+          console.log("Profile complete check:", isComplete, {
             weight: profileData.profile.weight,
             height: profileData.profile.height,
             age: profileData.profile.age,
-            gender: profileData.profile.gender
+            gender: profileData.profile.gender,
           });
         }, 0);
       } catch (error) {
-        console.error('Error fetching profile:', error);
-        toast.error('Failed to load profile data');
+        console.error("Error fetching profile:", error);
+        toast.error("Failed to load profile data");
       } finally {
         setLoading(false);
       }
@@ -428,49 +459,65 @@ export default function Profile() {
 
   const handleChange = (e) => {
     const { name, value, type } = e.target;
-    if (name.includes('.')) {
-      const [section, field] = name.split('.');
-      setFormData(prev => {
+    if (name.includes(".")) {
+      const [section, field] = name.split(".");
+      setFormData((prev) => {
         const newData = {
           ...prev,
           [section]: {
             ...prev[section],
-            [field]: type === 'select-multiple' ? Array.from(e.target.selectedOptions, option => option.value) : value
-          }
+            [field]:
+              type === "select-multiple"
+                ? Array.from(e.target.selectedOptions, (option) => option.value)
+                : value,
+          },
         };
-        
+
         // Update preview goals when profile data changes
-        if (section === 'profile' && ['height', 'weight', 'age', 'gender', 'activityLevel', 'goals'].includes(field)) {
+        if (
+          section === "profile" &&
+          [
+            "height",
+            "weight",
+            "age",
+            "gender",
+            "activityLevel",
+            "goals",
+          ].includes(field)
+        ) {
           setPreviewGoals(calculateNutritionGoals(newData.profile));
         }
-        
+
         return newData;
       });
     } else {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        [name]: value
+        [name]: value,
       }));
     }
   };
 
   const handleArrayChange = (e) => {
     const { name, value } = e.target;
-    const [section, field] = name.split('.');
-    setFormData(prev => {
+    const [section, field] = name.split(".");
+    setFormData((prev) => {
       const newData = {
         ...prev,
         [section]: {
           ...prev[section],
-          [field]: value.split(',').map(v => v.trim()).filter(Boolean)
-        }
+          [field]: value
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean),
+        },
       };
-      
+
       // Update preview goals when goals change
-      if (field === 'goals') {
+      if (field === "goals") {
         setPreviewGoals(calculateNutritionGoals(newData.profile));
       }
-      
+
       return newData;
     });
   };
@@ -479,37 +526,39 @@ export default function Profile() {
     e.preventDefault();
     try {
       setSaving(true);
-      
+
       // Calculate nutrition goals based on profile data
       const calculatedGoals = calculateNutritionGoals(formData.profile);
-      
-      const response = await api.put('/profile', {
+
+      const response = await api.put("/profile", {
         name: formData.name,
-        ...formData.profile
+        ...formData.profile,
       });
-      
+
       if (response.data) {
-        toast.success('Profile updated successfully! Nutrition goals recalculated.');
-        
+        toast.success(
+          "Profile updated successfully! Nutrition goals recalculated."
+        );
+
         // Update the form data with calculated goals
         const updatedData = {
           ...formData,
           preferences: {
             ...formData.preferences,
-            ...calculatedGoals
-          }
+            ...calculatedGoals,
+          },
         };
-        
+
         setFormData(updatedData);
         setOriginalData(updatedData);
         setIsEditing(false);
-        
+
         // Update the auth context with new user data
         updateProfile(response.data);
       }
     } catch (error) {
-      console.error('Error updating profile:', error);
-      toast.error(error.response?.data?.error || 'Failed to update profile');
+      console.error("Error updating profile:", error);
+      toast.error(error.response?.data?.error || "Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -517,47 +566,63 @@ export default function Profile() {
 
   // Calculate nutrition goals based on profile
   const calculateNutritionGoals = (profile) => {
-    if (!profile.age || !profile.weight || !profile.height || !profile.gender || !profile.activityLevel) {
+    if (
+      !profile.age ||
+      !profile.weight ||
+      !profile.height ||
+      !profile.gender ||
+      !profile.activityLevel
+    ) {
       return {
         calorieGoal: 2000,
         proteinGoal: 150,
         carbGoal: 200,
-        fatGoal: 67
+        fatGoal: 67,
       };
     }
 
     // Harris-Benedict equation for BMR
     let bmr;
-    if (profile.gender === 'male') {
-      bmr = 88.362 + (13.397 * profile.weight) + (4.799 * profile.height) - (5.677 * profile.age);
+    if (profile.gender === "male") {
+      bmr =
+        88.362 +
+        13.397 * profile.weight +
+        4.799 * profile.height -
+        5.677 * profile.age;
     } else {
-      bmr = 447.593 + (9.247 * profile.weight) + (3.098 * profile.height) - (4.330 * profile.age);
+      bmr =
+        447.593 +
+        9.247 * profile.weight +
+        3.098 * profile.height -
+        4.33 * profile.age;
     }
 
     // Activity level multipliers
     const activityMultipliers = {
-      'sedentary': 1.2,
-      'light': 1.375,
-      'moderate': 1.55,
-      'active': 1.725,
-      'very_active': 1.9
+      sedentary: 1.2,
+      light: 1.375,
+      moderate: 1.55,
+      active: 1.725,
+      very_active: 1.9,
     };
 
-    const dailyCalories = Math.round(bmr * activityMultipliers[profile.activityLevel]);
+    const dailyCalories = Math.round(
+      bmr * activityMultipliers[profile.activityLevel]
+    );
 
     // Adjust based on goals
     const goalAdjustments = {
-      'Weight Loss': -300,
-      'weight loss': -300,
-      'Muscle Gain': 300,
-      'muscle gain': 300,
-      'Maintenance': 0,
-      'maintenance': 0
+      "Weight Loss": -300,
+      "weight loss": -300,
+      "Muscle Gain": 300,
+      "muscle gain": 300,
+      Maintenance: 0,
+      maintenance: 0,
     };
 
     let adjustment = 0;
     if (profile.goals && profile.goals.length > 0) {
-      profile.goals.forEach(goal => {
+      profile.goals.forEach((goal) => {
         if (goalAdjustments[goal]) {
           adjustment = goalAdjustments[goal];
         }
@@ -569,8 +634,8 @@ export default function Profile() {
     return {
       calorieGoal: targetCalories,
       proteinGoal: Math.round((targetCalories * 0.3) / 4), // 30% of calories from protein
-      carbGoal: Math.round((targetCalories * 0.4) / 4),    // 40% of calories from carbs
-      fatGoal: Math.round((targetCalories * 0.3) / 9)      // 30% of calories from fat
+      carbGoal: Math.round((targetCalories * 0.4) / 4), // 40% of calories from carbs
+      fatGoal: Math.round((targetCalories * 0.3) / 9), // 30% of calories from fat
     };
   };
 
@@ -587,19 +652,19 @@ export default function Profile() {
 
   const generateMealPlan = async () => {
     try {
-      const response = await api.post('/meal-plans/generate', {
+      const response = await api.post("/meal-plans/generate", {
         profile: formData.profile,
-        preferences: formData.preferences
+        preferences: formData.preferences,
       });
-      
+
       if (response.data) {
-        toast.success('New meal plan generated based on your profile!');
+        toast.success("New meal plan generated based on your profile!");
         // Could navigate to meal plan page
         // navigate('/meal-plan');
       }
     } catch (error) {
-      console.error('Error generating meal plan:', error);
-      toast.error('Failed to generate meal plan. Please try again.');
+      console.error("Error generating meal plan:", error);
+      toast.error("Failed to generate meal plan. Please try again.");
     }
   };
 
@@ -617,55 +682,70 @@ export default function Profile() {
     <PageContainer>
       <BackButton to="/home">Back to Dashboard</BackButton>
       <Title>Profile Settings</Title>
-      
+
       {/* Warning banner for incomplete profile */}
       {showIncompleteProfileWarning && (
         <WarningBanner>
           <FaExclamationTriangle className="warning-icon" />
-          Complete your profile (weight, height, age, gender) to get personalized workout recommendations!
+          Complete your profile (weight, height, age, gender) to get
+          personalized workout recommendations!
         </WarningBanner>
       )}
-      
+
       <ProfileGrid>
         <ProfileSidebar>
-          <ProfileImage image={formData.profile.avatar || "/default-avatar.jpg"} />
+          <ProfileImage
+            image={formData.profile.avatar || "/default-avatar.jpg"}
+          />
           <ProfileName>{formData.name}</ProfileName>
           <ProfileEmail>{formData.email}</ProfileEmail>
-          
+
           {/* Health Metrics */}
-          {formData.profile.height && formData.profile.weight && formData.profile.age && (
-            <>
-              <ProfileStats>
-                <Stat>
-                  <h4>BMI</h4>
-                  <p>{calculateBMI(formData.profile.height, formData.profile.weight)}</p>
-                </Stat>
-                <Stat>
-                  <h4>BMR</h4>
-                  <p>{calculateBMR(formData.profile)} cal/day</p>
-                </Stat>
-              </ProfileStats>
-              <ProfileStats>
-                <Stat>
-                  <h4>Height</h4>
-                  <p>{formData.profile.height} cm</p>
-                </Stat>
-                <Stat>
-                  <h4>Weight</h4>
-                  <p>{formData.profile.weight} kg</p>
-                </Stat>
-                <Stat>
-                  <h4>Age</h4>
-                  <p>{formData.profile.age} years</p>
-                </Stat>
-                <Stat>
-                  <h4>Gender</h4>
-                  <p>{formData.profile.gender ? formData.profile.gender.charAt(0).toUpperCase() + formData.profile.gender.slice(1) : 'Not set'}</p>
-                </Stat>
-              </ProfileStats>
-            </>
-          )}
-          
+          {formData.profile.height &&
+            formData.profile.weight &&
+            formData.profile.age && (
+              <>
+                <ProfileStats>
+                  <Stat>
+                    <h4>BMI</h4>
+                    <p>
+                      {calculateBMI(
+                        formData.profile.height,
+                        formData.profile.weight
+                      )}
+                    </p>
+                  </Stat>
+                  <Stat>
+                    <h4>BMR</h4>
+                    <p>{calculateBMR(formData.profile)} cal/day</p>
+                  </Stat>
+                </ProfileStats>
+                <ProfileStats>
+                  <Stat>
+                    <h4>Height</h4>
+                    <p>{formData.profile.height} cm</p>
+                  </Stat>
+                  <Stat>
+                    <h4>Weight</h4>
+                    <p>{formData.profile.weight} kg</p>
+                  </Stat>
+                  <Stat>
+                    <h4>Age</h4>
+                    <p>{formData.profile.age} years</p>
+                  </Stat>
+                  <Stat>
+                    <h4>Gender</h4>
+                    <p>
+                      {formData.profile.gender
+                        ? formData.profile.gender.charAt(0).toUpperCase() +
+                          formData.profile.gender.slice(1)
+                        : "Not set"}
+                    </p>
+                  </Stat>
+                </ProfileStats>
+              </>
+            )}
+
           {/* Current Nutrition Goals */}
           {formData.preferences?.calorieGoal && (
             <ProfileStats>
@@ -687,24 +767,33 @@ export default function Profile() {
               </Stat>
             </ProfileStats>
           )}
-          
+
           {/* Action Buttons */}
-          <div style={{ marginTop: '1.5rem' }}>
-            <Button onClick={generateMealPlan} style={{ width: '100%', marginBottom: '1rem' }}>
+          <div style={{ marginTop: "1.5rem" }}>
+            <Button
+              onClick={generateMealPlan}
+              style={{ width: "100%", marginBottom: "1rem" }}
+            >
               Generate New Meal Plan
             </Button>
             {!isEditing && (
-              <EditButton type="button" onClick={handleEdit} style={{ width: '100%' }}>
+              <EditButton
+                type="button"
+                onClick={handleEdit}
+                style={{ width: "100%" }}
+              >
                 Edit Profile
               </EditButton>
             )}
           </div>
         </ProfileSidebar>
-        
+
         <ProfileContent>
           <Form onSubmit={handleSubmit}>
             <Section>
-              <h3><FaUser /> Personal Information</h3>
+              <h3>
+                <FaUser /> Personal Information
+              </h3>
               <FormGroup>
                 <Label>Full Name</Label>
                 {isEditing ? (
@@ -716,12 +805,12 @@ export default function Profile() {
                     required
                   />
                 ) : (
-                  <DisplayValue>{formData.name || 'Not set'}</DisplayValue>
+                  <DisplayValue>{formData.name || "Not set"}</DisplayValue>
                 )}
               </FormGroup>
               <FormGroup>
                 <Label>Email</Label>
-                <DisplayValue>{formData.email || 'Not set'}</DisplayValue>
+                <DisplayValue>{formData.email || "Not set"}</DisplayValue>
               </FormGroup>
               <FormGroup>
                 <Label>Avatar URL</Label>
@@ -734,13 +823,17 @@ export default function Profile() {
                     placeholder="Paste image URL or leave blank for default"
                   />
                 ) : (
-                  <DisplayValue>{formData.profile.avatar || 'Using default avatar'}</DisplayValue>
+                  <DisplayValue>
+                    {formData.profile.avatar || "Using default avatar"}
+                  </DisplayValue>
                 )}
               </FormGroup>
             </Section>
-            
+
             <Section>
-              <h3><FaWeight /> Physical Information</h3>
+              <h3>
+                <FaWeight /> Physical Information
+              </h3>
               <FormGroup>
                 <Label>Height (cm)</Label>
                 {isEditing ? (
@@ -752,7 +845,11 @@ export default function Profile() {
                     placeholder="Enter height in cm"
                   />
                 ) : (
-                  <DisplayValue>{formData.profile.height ? `${formData.profile.height} cm` : 'Not set'}</DisplayValue>
+                  <DisplayValue>
+                    {formData.profile.height
+                      ? `${formData.profile.height} cm`
+                      : "Not set"}
+                  </DisplayValue>
                 )}
               </FormGroup>
               <FormGroup>
@@ -766,7 +863,11 @@ export default function Profile() {
                     placeholder="Enter weight in kg"
                   />
                 ) : (
-                  <DisplayValue>{formData.profile.weight ? `${formData.profile.weight} kg` : 'Not set'}</DisplayValue>
+                  <DisplayValue>
+                    {formData.profile.weight
+                      ? `${formData.profile.weight} kg`
+                      : "Not set"}
+                  </DisplayValue>
                 )}
               </FormGroup>
               <FormGroup>
@@ -780,13 +881,21 @@ export default function Profile() {
                     placeholder="Enter age"
                   />
                 ) : (
-                  <DisplayValue>{formData.profile.age ? `${formData.profile.age} years` : 'Not set'}</DisplayValue>
+                  <DisplayValue>
+                    {formData.profile.age
+                      ? `${formData.profile.age} years`
+                      : "Not set"}
+                  </DisplayValue>
                 )}
               </FormGroup>
               <FormGroup>
                 <Label>Gender</Label>
                 {isEditing ? (
-                  <Select name="profile.gender" value={formData.profile.gender} onChange={handleChange}>
+                  <Select
+                    name="profile.gender"
+                    value={formData.profile.gender}
+                    onChange={handleChange}
+                  >
                     <option value="">Select Gender</option>
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -794,35 +903,51 @@ export default function Profile() {
                   </Select>
                 ) : (
                   <DisplayValue>
-                    {formData.profile.gender ? 
-                      formData.profile.gender.charAt(0).toUpperCase() + formData.profile.gender.slice(1) : 
-                      'Not set'
-                    }
+                    {formData.profile.gender
+                      ? formData.profile.gender.charAt(0).toUpperCase() +
+                        formData.profile.gender.slice(1)
+                      : "Not set"}
                   </DisplayValue>
                 )}
               </FormGroup>
               <FormGroup>
                 <Label>Activity Level</Label>
                 {isEditing ? (
-                  <Select name="profile.activityLevel" value={formData.profile.activityLevel} onChange={handleChange}>
+                  <Select
+                    name="profile.activityLevel"
+                    value={formData.profile.activityLevel}
+                    onChange={handleChange}
+                  >
                     <option value="">Select Activity Level</option>
-                    <option value="sedentary">Sedentary (little/no exercise)</option>
-                    <option value="light">Light (light exercise 1-3 days/week)</option>
-                    <option value="moderate">Moderate (moderate exercise 3-5 days/week)</option>
-                    <option value="active">Active (hard exercise 6-7 days/week)</option>
-                    <option value="very_active">Very Active (physical job + exercise)</option>
+                    <option value="sedentary">
+                      Sedentary (little/no exercise)
+                    </option>
+                    <option value="light">
+                      Light (light exercise 1-3 days/week)
+                    </option>
+                    <option value="moderate">
+                      Moderate (moderate exercise 3-5 days/week)
+                    </option>
+                    <option value="active">
+                      Active (hard exercise 6-7 days/week)
+                    </option>
+                    <option value="very_active">
+                      Very Active (physical job + exercise)
+                    </option>
                   </Select>
                 ) : (
                   <DisplayValue>
-                    {formData.profile.activityLevel ? 
-                      formData.profile.activityLevel.charAt(0).toUpperCase() + formData.profile.activityLevel.slice(1).replace('_', ' ') : 
-                      'Not set'
-                    }
+                    {formData.profile.activityLevel
+                      ? formData.profile.activityLevel.charAt(0).toUpperCase() +
+                        formData.profile.activityLevel
+                          .slice(1)
+                          .replace("_", " ")
+                      : "Not set"}
                   </DisplayValue>
                 )}
               </FormGroup>
             </Section>
-            
+
             <Section>
               <h3>🏥 Health & Preferences</h3>
               <FormGroup>
@@ -831,16 +956,15 @@ export default function Profile() {
                   <Input
                     type="text"
                     name="profile.goals"
-                    value={formData.profile.goals.join(', ')}
+                    value={formData.profile.goals.join(", ")}
                     onChange={handleArrayChange}
                     placeholder="e.g. Weight Loss, Muscle Gain, Diabetes Control"
                   />
                 ) : (
                   <DisplayValue>
-                    {formData.profile.goals.length > 0 ? 
-                      formData.profile.goals.join(', ') : 
-                      'None specified'
-                    }
+                    {formData.profile.goals.length > 0
+                      ? formData.profile.goals.join(", ")
+                      : "None specified"}
                   </DisplayValue>
                 )}
               </FormGroup>
@@ -850,16 +974,15 @@ export default function Profile() {
                   <Input
                     type="text"
                     name="profile.filters"
-                    value={formData.profile.filters.join(', ')}
+                    value={formData.profile.filters.join(", ")}
                     onChange={handleArrayChange}
                     placeholder="e.g. veg, non-veg, diabetes, thyroid"
                   />
                 ) : (
                   <DisplayValue>
-                    {formData.profile.filters.length > 0 ? 
-                      formData.profile.filters.join(', ') : 
-                      'None specified'
-                    }
+                    {formData.profile.filters.length > 0
+                      ? formData.profile.filters.join(", ")
+                      : "None specified"}
                   </DisplayValue>
                 )}
               </FormGroup>
@@ -869,16 +992,15 @@ export default function Profile() {
                   <Input
                     type="text"
                     name="profile.dietaryRestrictions"
-                    value={formData.profile.dietaryRestrictions.join(', ')}
+                    value={formData.profile.dietaryRestrictions.join(", ")}
                     onChange={handleArrayChange}
                     placeholder="e.g. vegetarian, jain, no onion-garlic"
                   />
                 ) : (
                   <DisplayValue>
-                    {formData.profile.dietaryRestrictions.length > 0 ? 
-                      formData.profile.dietaryRestrictions.join(', ') : 
-                      'None specified'
-                    }
+                    {formData.profile.dietaryRestrictions.length > 0
+                      ? formData.profile.dietaryRestrictions.join(", ")
+                      : "None specified"}
                   </DisplayValue>
                 )}
               </FormGroup>
@@ -888,16 +1010,15 @@ export default function Profile() {
                   <Input
                     type="text"
                     name="profile.allergies"
-                    value={formData.profile.allergies.join(', ')}
+                    value={formData.profile.allergies.join(", ")}
                     onChange={handleArrayChange}
                     placeholder="e.g. groundnuts, wheat, milk"
                   />
                 ) : (
                   <DisplayValue>
-                    {formData.profile.allergies.length > 0 ? 
-                      formData.profile.allergies.join(', ') : 
-                      'None specified'
-                    }
+                    {formData.profile.allergies.length > 0
+                      ? formData.profile.allergies.join(", ")
+                      : "None specified"}
                   </DisplayValue>
                 )}
               </FormGroup>
@@ -907,21 +1028,20 @@ export default function Profile() {
                   <Input
                     type="text"
                     name="profile.healthConditions"
-                    value={formData.profile.healthConditions.join(', ')}
+                    value={formData.profile.healthConditions.join(", ")}
                     onChange={handleArrayChange}
                     placeholder="e.g. diabetes, thyroid, hypertension"
                   />
                 ) : (
                   <DisplayValue>
-                    {formData.profile.healthConditions.length > 0 ? 
-                      formData.profile.healthConditions.join(', ') : 
-                      'None specified'
-                    }
+                    {formData.profile.healthConditions.length > 0
+                      ? formData.profile.healthConditions.join(", ")
+                      : "None specified"}
                   </DisplayValue>
                 )}
               </FormGroup>
             </Section>
-            
+
             {/* Calculated Nutrition Goals Preview */}
             {isEditing && previewGoals && (
               <Section>
@@ -930,10 +1050,14 @@ export default function Profile() {
                   <GoalCard>
                     <div className="goal-value">{previewGoals.calorieGoal}</div>
                     <div className="goal-label">Daily Calories</div>
-                    <div className="goal-preview">Based on your BMR and activity level</div>
+                    <div className="goal-preview">
+                      Based on your BMR and activity level
+                    </div>
                   </GoalCard>
                   <GoalCard>
-                    <div className="goal-value">{previewGoals.proteinGoal}g</div>
+                    <div className="goal-value">
+                      {previewGoals.proteinGoal}g
+                    </div>
                     <div className="goal-label">Protein Target</div>
                     <div className="goal-preview">30% of total calories</div>
                   </GoalCard>
@@ -948,45 +1072,60 @@ export default function Profile() {
                     <div className="goal-preview">30% of total calories</div>
                   </GoalCard>
                 </GoalsGrid>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontStyle: 'italic' }}>
-                  These goals will be automatically calculated and used in your dashboard when you save.
+                <p
+                  style={{
+                    color: "var(--text-muted)",
+                    fontSize: "0.9rem",
+                    fontStyle: "italic",
+                  }}
+                >
+                  These goals will be automatically calculated and used in your
+                  dashboard when you save.
                 </p>
               </Section>
             )}
-            
+
             {/* Current Nutrition Goals Display */}
             {!isEditing && formData.preferences?.calorieGoal && (
               <Section>
                 <h3>📊 Current Nutrition Goals</h3>
                 <GoalsGrid>
                   <GoalCard>
-                    <div className="goal-value">{formData.preferences.calorieGoal}</div>
+                    <div className="goal-value">
+                      {formData.preferences.calorieGoal}
+                    </div>
                     <div className="goal-label">Daily Calories</div>
                     <div className="goal-preview">Your current target</div>
                   </GoalCard>
                   <GoalCard>
-                    <div className="goal-value">{formData.preferences.proteinGoal}g</div>
+                    <div className="goal-value">
+                      {formData.preferences.proteinGoal}g
+                    </div>
                     <div className="goal-label">Protein Target</div>
                     <div className="goal-preview">Daily protein goal</div>
                   </GoalCard>
                   <GoalCard>
-                    <div className="goal-value">{formData.preferences.carbGoal}g</div>
+                    <div className="goal-value">
+                      {formData.preferences.carbGoal}g
+                    </div>
                     <div className="goal-label">Carbs Target</div>
                     <div className="goal-preview">Daily carbs goal</div>
                   </GoalCard>
                   <GoalCard>
-                    <div className="goal-value">{formData.preferences.fatGoal}g</div>
+                    <div className="goal-value">
+                      {formData.preferences.fatGoal}g
+                    </div>
                     <div className="goal-label">Fat Target</div>
                     <div className="goal-preview">Daily fat goal</div>
                   </GoalCard>
                 </GoalsGrid>
               </Section>
             )}
-            
+
             {isEditing && (
               <ButtonGroup>
                 <Button type="submit" disabled={saving}>
-                  {saving ? 'Saving...' : 'Save Changes'}
+                  {saving ? "Saving..." : "Save Changes"}
                 </Button>
                 <CancelButton type="button" onClick={handleCancel}>
                   Cancel

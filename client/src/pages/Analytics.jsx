@@ -12,6 +12,9 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { mealPlansAPI } from '../services/api';
 
+// OPTIMIZATION: Move constants outside component to prevent recreation
+const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 const AnalyticsContainer = styled.div`
   padding: 2rem;
   max-width: 1400px;
@@ -186,9 +189,8 @@ const Analytics = () => {
       }
     });
 
-    // Calculate weekly progress
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const weeklyProgress = days.map(day => {
+    // OPTIMIZATION: Use pre-defined constant
+    const weeklyProgress = WEEK_DAYS.map(day => {
       const dayMeals = meals.filter(meal => meal.day === day);
       const dayCalories = dayMeals.reduce((sum, mealItem) => {
         return sum + (Number(mealItem.meal?.calories) || 0);

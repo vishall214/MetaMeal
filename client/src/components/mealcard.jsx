@@ -1,6 +1,12 @@
-import React, { useState, memo, useMemo, useCallback } from 'react';
-import styled from 'styled-components';
-import { FaHeart, FaRegHeart, FaClock, FaInfoCircle, FaFire } from 'react-icons/fa';
+import React, { useState, memo, useMemo, useCallback } from "react";
+import styled from "styled-components";
+import {
+  FaHeart,
+  FaRegHeart,
+  FaClock,
+  FaInfoCircle,
+  FaFire,
+} from "react-icons/fa";
 
 const Card = styled.div`
   background: var(--card-bg);
@@ -15,12 +21,16 @@ const Card = styled.div`
   flex-direction: column;
   backdrop-filter: var(--glass-backdrop);
   box-shadow: var(--glass-shadow);
-  
+
   &:hover {
     transform: translateY(-4px) scale(1.02);
     box-shadow: var(--glass-shadow-hover);
     border-color: var(--primary);
-    background: linear-gradient(135deg, rgba(10, 41, 40, 0.9) 0%, rgba(0, 77, 74, 0.8) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba(10, 41, 40, 0.9) 0%,
+      rgba(0, 77, 74, 0.8) 100%
+    );
   }
 `;
 
@@ -30,18 +40,18 @@ const CardImageContainer = styled.div`
   overflow: hidden;
 `;
 
-const CardImage = styled.img.attrs(props => ({
+const CardImage = styled.img.attrs((props) => ({
   src: props.image,
-  alt: props.alt || 'Food image',
+  alt: props.alt || "Food image",
   onError: props.onError,
-  loading: 'lazy'
+  loading: "lazy",
 }))`
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease;
   background-color: #f0f0f0;
-  
+
   ${Card}:hover & {
     transform: scale(1.05);
   }
@@ -59,12 +69,13 @@ const FavoriteButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${props => (props.isFavorite ? '#ff6b6b' : 'rgba(255, 255, 255, 0.9)')};
+  color: ${(props) =>
+    props.isFavorite ? "#ff6b6b" : "rgba(255, 255, 255, 0.9)"};
   cursor: pointer;
   transition: all 0.3s ease;
   backdrop-filter: var(--glass-backdrop);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  
+
   &:hover {
     background: rgba(255, 255, 255, 0.3);
     color: #ff6b6b;
@@ -96,7 +107,7 @@ const QuickStat = styled.div`
   align-items: center;
   gap: 0.3rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  
+
   svg {
     font-size: 0.7rem;
     color: var(--primary-light);
@@ -141,7 +152,11 @@ const NutritionRow = styled.div`
   justify-content: space-between;
   margin-bottom: 0.75rem;
   padding: 0.6rem;
-  background: linear-gradient(135deg, rgba(0, 181, 176, 0.1) 0%, rgba(0, 181, 176, 0.05) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(0, 181, 176, 0.1) 0%,
+    rgba(0, 181, 176, 0.05) 100%
+  );
   border-radius: 12px;
   border: 1px solid rgba(0, 181, 176, 0.2);
 `;
@@ -149,7 +164,7 @@ const NutritionRow = styled.div`
 const NutritionItem = styled.div`
   text-align: center;
   flex: 1;
-  
+
   .label {
     font-size: 0.65rem;
     color: var(--text-muted);
@@ -158,7 +173,7 @@ const NutritionItem = styled.div`
     margin-bottom: 0.2rem;
     font-weight: 600;
   }
-  
+
   .value {
     font-size: 0.85rem;
     font-weight: 700;
@@ -198,7 +213,7 @@ const ViewDetailsButton = styled.button`
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0, 181, 176, 0.3);
@@ -230,11 +245,11 @@ const ModalContent = styled.div`
   position: relative;
   border: 1px solid var(--border);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  
+
   /* Hide scrollbar while maintaining scroll functionality */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
-  
+
   &::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Opera */
   }
@@ -243,12 +258,15 @@ const ModalContent = styled.div`
 const ModalHeader = styled.div`
   position: relative;
   height: 200px;
-  background: ${props => props.image ? `url(${props.image})` : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'};
+  background: ${(props) =>
+    props.image
+      ? `url(${props.image})`
+      : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"};
   background-size: cover;
   background-position: center;
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: 0;
     left: 0;
@@ -275,7 +293,7 @@ const CloseButton = styled.button`
   color: #333;
   transition: all 0.3s ease;
   backdrop-filter: blur(10px);
-  
+
   &:hover {
     background: white;
     transform: scale(1.1);
@@ -310,9 +328,9 @@ const SectionTitle = styled.h3`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  
+
   &::before {
-    content: '';
+    content: "";
     width: 4px;
     height: 20px;
     background: var(--primary);
@@ -333,7 +351,7 @@ const NutritionCard = styled.div`
   border-radius: 12px;
   text-align: center;
   border: 1px solid var(--border);
-  
+
   .label {
     font-size: 0.75rem;
     color: var(--text-muted);
@@ -341,7 +359,7 @@ const NutritionCard = styled.div`
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-  
+
   .value {
     font-size: 1.25rem;
     font-weight: 700;
@@ -364,29 +382,30 @@ const RecipeText = styled.div`
   font-size: 0.95rem;
 `;
 
-const fallbackImage = 'https://images.unsplash.com/photo-1546554137-f86b9593a222?w=400&h=200&fit=crop&crop=center';
+const fallbackImage =
+  "https://images.unsplash.com/photo-1546554137-f86b9593a222?w=400&h=200&fit=crop&crop=center";
 
 // Enhanced helper function to process image URLs, especially from Google Drive (matching Library.jsx logic)
 const processImageUrl = (url) => {
-  if (!url || url === '' || url === null || url === undefined) {
+  if (!url || url === "" || url === null || url === undefined) {
     return fallbackImage;
   }
-  
+
   try {
     const photoUrl = url.trim();
-    
+
     // Handle Google Drive URLs with enhanced parsing (matching Library.jsx)
-    if (photoUrl.includes('drive.google.com')) {
+    if (photoUrl.includes("drive.google.com")) {
       let fileId = null;
-      
+
       // Multiple Google Drive URL format support
       const patterns = [
-        /\/file\/d\/([a-zA-Z0-9_-]+)/,      // /file/d/ID/
-        /[?&]id=([a-zA-Z0-9_-]+)/,          // ?id=ID or &id=ID
-        /\/d\/([a-zA-Z0-9_-]+)/,            // /d/ID/
-        /\/open\?id=([a-zA-Z0-9_-]+)/       // /open?id=ID
+        /\/file\/d\/([a-zA-Z0-9_-]+)/, // /file/d/ID/
+        /[?&]id=([a-zA-Z0-9_-]+)/, // ?id=ID or &id=ID
+        /\/d\/([a-zA-Z0-9_-]+)/, // /d/ID/
+        /\/open\?id=([a-zA-Z0-9_-]+)/, // /open?id=ID
       ];
-      
+
       for (const pattern of patterns) {
         const match = photoUrl.match(pattern);
         if (match && match[1]) {
@@ -394,32 +413,38 @@ const processImageUrl = (url) => {
           break;
         }
       }
-      
+
       // Validate file ID and return optimized view URL
       if (fileId && fileId.length >= 25 && /^[a-zA-Z0-9_-]+$/.test(fileId)) {
         // Try thumbnail API first (often works better for CORS)
         return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400-h300-c`;
       } else {
-        console.warn('Invalid Google Drive file ID extracted:', fileId, 'from URL:', photoUrl);
+        console.warn(
+          "Invalid Google Drive file ID extracted:",
+          fileId,
+          "from URL:",
+          photoUrl
+        );
         return fallbackImage;
       }
     }
-    
+
     // Handle direct image URLs with validation
-    if (photoUrl.match(/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i)) {
+    if (
+      photoUrl.match(/^https?:\/\/.+\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?.*)?$/i)
+    ) {
       return photoUrl;
     }
-    
+
     // Handle other direct URLs (but warn about potential issues)
-    if (photoUrl.startsWith('http://') || photoUrl.startsWith('https://')) {
+    if (photoUrl.startsWith("http://") || photoUrl.startsWith("https://")) {
       return photoUrl;
     }
-    
-    console.warn('Unrecognized image URL format:', photoUrl);
+
+    console.warn("Unrecognized image URL format:", photoUrl);
     return fallbackImage;
-    
   } catch (error) {
-    console.error('Error processing image URL:', error, 'URL:', url);
+    console.error("Error processing image URL:", error, "URL:", url);
     return fallbackImage;
   }
 };
@@ -427,19 +452,19 @@ const processImageUrl = (url) => {
 const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [imageError, setImageError] = useState(false);
-  
-  if (!meal || typeof meal !== 'object') {
-    console.warn('Invalid meal object provided to MealCard:', meal);
+
+  if (!meal || typeof meal !== "object") {
+    console.warn("Invalid meal object provided to MealCard:", meal);
     return null;
   }
-  
+
   const {
-    name = 'Unknown Meal',
+    name = "Unknown Meal",
     photo = fallbackImage,
-    description = 'No description available',
-    recipe = 'Recipe not available',
+    description = "No description available",
+    recipe = "Recipe not available",
     cookingTime = 0,
-    course = 'main',
+    course = "main",
     calories = 0,
     protein = 0,
     fats = 0,
@@ -449,58 +474,59 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
     // addedSugar = 0,
     sodium = 0,
     portionSize = 100,
-    filter = []
+    filter = [],
   } = meal;
 
   // Use enhanced image processing (matching Library.jsx logic)
-  const imageUrl = imageError ? 
-    fallbackImage : 
-    processImageUrl(photo);
-  
+  const imageUrl = imageError ? fallbackImage : processImageUrl(photo);
+
   const handleImageError = (e) => {
-    console.error('🖼️ Image failed to load:', {
+    console.error("🖼️ Image failed to load:", {
       src: e.target.src,
       originalPhoto: photo,
-      mealName: name
+      mealName: name,
     });
-    
+
     // If this is already the fallback image, don't retry
     if (e.target.src === fallbackImage) {
       setImageError(true);
       return;
     }
-    
+
     // Try alternative Google Drive URL format if the current one failed
-    if (photo && photo.includes('drive.google.com') && !imageError) {
+    if (photo && photo.includes("drive.google.com") && !imageError) {
       const fileIdMatch = photo.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (fileIdMatch && fileIdMatch[1]) {
         const fileId = fileIdMatch[1];
-        
+
         // If thumbnail API failed, try the uc?export=view format
-        if (e.target.src.includes('thumbnail')) {
+        if (e.target.src.includes("thumbnail")) {
           const alternativeUrl = `https://drive.google.com/uc?export=view&id=${fileId}`;
-          console.log('🔄 Trying alternative Google Drive URL:', alternativeUrl);
+          console.log(
+            "🔄 Trying alternative Google Drive URL:",
+            alternativeUrl
+          );
           e.target.src = alternativeUrl;
           return;
         }
         // If uc?export=view failed, try direct file access
-        else if (e.target.src.includes('uc?export=view')) {
+        else if (e.target.src.includes("uc?export=view")) {
           const directUrl = `https://lh3.googleusercontent.com/d/${fileId}=w400-h300-c`;
-          console.log('🔄 Trying Google UserContent URL:', directUrl);
+          console.log("🔄 Trying Google UserContent URL:", directUrl);
           e.target.src = directUrl;
           return;
         }
       }
     }
-    
+
     // Final fallback to the default image
-    console.log('🔄 Using fallback image for:', name);
+    console.log("🔄 Using fallback image for:", name);
     setImageError(true);
     e.target.src = fallbackImage;
   };
 
   const handleCardClick = (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest("button")) return;
     setShowDetails(true);
   };
 
@@ -508,12 +534,8 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
     <>
       <Card onClick={handleCardClick}>
         <CardImageContainer>
-          <CardImage 
-            image={imageUrl} 
-            alt={name}
-            onError={handleImageError}
-          />
-          
+          <CardImage image={imageUrl} alt={name} onError={handleImageError} />
+
           <FavoriteButton
             isFavorite={isFavorite}
             onClick={(e) => {
@@ -523,7 +545,7 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
           >
             {isFavorite ? <FaHeart /> : <FaRegHeart />}
           </FavoriteButton>
-          
+
           <QuickStats>
             <QuickStat>
               <FaFire /> {calories}
@@ -538,7 +560,7 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
           <div>
             <Title>{name}</Title>
             <Description>{description}</Description>
-            
+
             <NutritionRow>
               <NutritionItem>
                 <div className="label">Protein</div>
@@ -564,10 +586,12 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
             )}
           </div>
 
-          <ViewDetailsButton onClick={(e) => {
-            e.stopPropagation();
-            setShowDetails(true);
-          }}>
+          <ViewDetailsButton
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowDetails(true);
+            }}
+          >
             <FaInfoCircle /> View Recipe
           </ViewDetailsButton>
         </CardContent>
@@ -575,7 +599,7 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
 
       {showDetails && (
         <Modal onClick={() => setShowDetails(false)}>
-          <ModalContent onClick={e => e.stopPropagation()}>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
             <ModalHeader image={imageUrl}>
               <CloseButton onClick={() => setShowDetails(false)}>×</CloseButton>
             </ModalHeader>
@@ -614,10 +638,16 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
                 </NutritionCard>
               </NutritionGrid>
 
-              {description && description !== 'No description available' && (
+              {description && description !== "No description available" && (
                 <>
                   <SectionTitle>About This Dish</SectionTitle>
-                  <p style={{ marginBottom: '2rem', lineHeight: 1.6, color: 'var(--text-light)' }}>
+                  <p
+                    style={{
+                      marginBottom: "2rem",
+                      lineHeight: 1.6,
+                      color: "var(--text-light)",
+                    }}
+                  >
                     {description}
                   </p>
                 </>
@@ -631,7 +661,7 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
               {filter && filter.length > 0 && (
                 <>
                   <SectionTitle>Dietary Information</SectionTitle>
-                  <TagsRow style={{ marginBottom: '1rem' }}>
+                  <TagsRow style={{ marginBottom: "1rem" }}>
                     {filter.map((tag, index) => (
                       <Tag key={index}>{tag}</Tag>
                     ))}
@@ -639,15 +669,20 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
                 </>
               )}
 
-              <div style={{ 
-                padding: '1rem',
-                background: 'var(--bg-light)',
-                borderRadius: '8px',
-                fontSize: '0.9rem',
-                color: 'var(--text-muted)',
-                border: '1px solid var(--border)'
-              }}>
-                <strong style={{ color: 'var(--text-light)' }}>Portion Size:</strong> {portionSize}g
+              <div
+                style={{
+                  padding: "1rem",
+                  background: "var(--bg-light)",
+                  borderRadius: "8px",
+                  fontSize: "0.9rem",
+                  color: "var(--text-muted)",
+                  border: "1px solid var(--border)",
+                }}
+              >
+                <strong style={{ color: "var(--text-light)" }}>
+                  Portion Size:
+                </strong>{" "}
+                {portionSize}g
               </div>
             </ModalBody>
           </ModalContent>
