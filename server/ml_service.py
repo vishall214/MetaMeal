@@ -3,11 +3,9 @@ from flask_cors import CORS
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import LabelEncoder
-import numpy as np
 import os
 from pymongo import MongoClient
 from bson import ObjectId
-import json
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
