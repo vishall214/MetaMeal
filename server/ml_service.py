@@ -1,3 +1,4 @@
+from typing import Dict, Any, Optional, Tuple, Union
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import pandas as pd
@@ -11,11 +12,12 @@ app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
 
 # MongoDB connection
-MONGODB_URI = "mongodb+srv://vishalnyapathi214:5QgwpkLnDSoxkdvf@maindb.mx4soxz.mongodb.net/main?retryWrites=true&w=majority&appName=MainDB"
-mongo_client = None
-db = None
+MONGODB_URI: str = "mongodb+srv://vishalnyapathi214:5QgwpkLnDSoxkdvf@maindb.mx4soxz.mongodb.net/main?retryWrites=true&w=majority&appName=MainDB"
+mongo_client: Optional[MongoClient] = None
+db: Optional[Any] = None
 
-def connect_to_mongodb():
+
+def connect_to_mongodb() -> bool:
     """Connect to MongoDB database"""
     global mongo_client, db
     try:
@@ -29,7 +31,7 @@ def connect_to_mongodb():
         print(f"❌ Failed to connect to MongoDB: {e}")
         return False
 
-def get_user_from_db(user_id):
+def get_user_from_db(user_id: str) -> Optional[Dict[str, Any]]:
     """Fetch user data from MongoDB"""
     global db
     try:
@@ -59,7 +61,7 @@ def get_user_from_db(user_id):
         return None
 
 # Load and prepare the model
-def load_and_train_model():
+def load_and_train_model() -> Tuple[Optional[RandomForestClassifier], Optional[LabelEncoder]]:
     try:
         # Load dataset from client/src directory
         dataset_path = os.path.join(os.path.dirname(__file__), '..', 'client', 'src', 'final_dataset.csv')
@@ -86,7 +88,7 @@ def load_and_train_model():
 model, gender_encoder = load_and_train_model()
 mongodb_connected = connect_to_mongodb()
 
-def get_bmi_category(bmi):
+def get_bmi_category(bmi: float) -> str:
     """Get BMI category based on WHO classification"""
     if bmi < 16:
         return "Severe Thinness"
@@ -103,7 +105,7 @@ def get_bmi_category(bmi):
     else:
         return "Severe Obese"
 
-def map_exercise_to_workout(exercise_plan):
+def map_exercise_to_workout(exercise_plan: int) -> Dict[str, Any]:
     """Map exercise recommendations to workout recommendations"""
     workout_plans = {
         1: {
