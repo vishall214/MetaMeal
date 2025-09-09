@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, GeoJSON, CircleMarker, Popup } from 'react-leaflet';
-import { toast } from 'react-toastify';
 import styled, { keyframes } from 'styled-components';
 import { 
   FaGlobe, 
@@ -12,12 +11,7 @@ import {
   FaFire, 
   FaClock, 
   FaHeart, 
-  FaEye,
-  FaFilter,
   FaTrophy,
-  FaBookmark,
-  FaShareAlt,
-  FaArrowRight,
   FaMagic,
   FaBook
 } from 'react-icons/fa';
@@ -37,26 +31,6 @@ const fadeInUp = keyframes`
     opacity: 1;
     transform: translateY(0);
   }
-`;
-
-const shimmer = keyframes`
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-`;
-
-const float = keyframes`
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-`;
-
-const pulse = keyframes`
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-`;
-
-const glow = keyframes`
-  0%, 100% { box-shadow: 0 0 20px rgba(0, 181, 176, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(0, 181, 176, 0.6); }
 `;
 
 // Main container with enhanced styling

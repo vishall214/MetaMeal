@@ -1,7 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { FaLeaf, FaBrain, FaChartLine, FaUsers } from 'react-icons/fa';
+import { FaLeaf, FaBrain, FaChartLine } from 'react-icons/fa';
 import BackButton from '../components/BackButton';
 
 const PageContainer = styled.div`

@@ -10,40 +10,6 @@ import Navbar from '../components/navbar';
 // Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger, TextPlugin);
 
-// Enhanced animations
-const fadeInUp = keyframes`
-  from { 
-    opacity: 0; 
-    transform: translateY(60px);
-  }
-  to { 
-    opacity: 1; 
-    transform: translateY(0);
-  }
-`;
-
-const fadeInLeft = keyframes`
-  from { 
-    opacity: 0; 
-    transform: translateX(-60px);
-  }
-  to { 
-    opacity: 1; 
-    transform: translateX(0);
-  }
-`;
-
-const fadeInRight = keyframes`
-  from { 
-    opacity: 0; 
-    transform: translateX(60px);
-  }
-  to { 
-    opacity: 1; 
-    transform: translateX(0);
-  }
-`;
-
 const float = keyframes`
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-20px); }
@@ -518,50 +484,6 @@ const features = [
     delay: "0.6s"
   }
 ];
-
-const CTASection = styled.section`
-  padding: 8rem 0;
-  background: var(--bg-dark);
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 1000px;
-    height: 1000px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 181, 176, 0.05) 0%, transparent 70%);
-    transform: translate(-50%, -50%);
-    animation: ${pulse} 4s ease-in-out infinite;
-  }
-`;
-
-const CTAContent = styled.div`
-  position: relative;
-  z-index: 2;
-  max-width: 600px;
-  margin: 0 auto;
-  
-  h2 {
-    font-size: clamp(2rem, 5vw, 3rem);
-    margin-bottom: 1.5rem;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  
-  p {
-    font-size: 1.25rem;
-    color: var(--text-secondary);
-    margin-bottom: 3rem;
-    line-height: 1.7;
-  }
-`;
 
 const Landing = () => {
   const heroRef = useRef(null);

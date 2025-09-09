@@ -108,40 +108,6 @@ const Section = styled.div`
   }
 `;
 
-const InfoGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-`;
-
-const InfoCard = styled.div`
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  padding: 1.5rem;
-  border: 1px solid rgba(0, 181, 176, 0.1);
-  text-align: center;
-  
-  .value {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--primary-light);
-    margin-bottom: 0.5rem;
-  }
-  
-  .label {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  .description {
-    color: var(--text-light);
-    font-size: 0.8rem;
-    opacity: 0.7;
-  }
-`;
-
 const GoalsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
