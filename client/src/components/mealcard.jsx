@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, memo, useMemo, useCallback } from 'react';
 import styled from 'styled-components';
 import { FaHeart, FaRegHeart, FaClock, FaInfoCircle, FaFire } from 'react-icons/fa';
 
@@ -657,4 +657,5 @@ const MealCard = ({ meal, isFavorite, onFavoriteClick }) => {
   );
 };
 
-export default MealCard;
+// OPTIMIZATION: Memoize MealCard to prevent unnecessary re-renders
+export default memo(MealCard);

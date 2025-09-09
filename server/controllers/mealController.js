@@ -19,17 +19,26 @@ const getMeals = async (req, res) => {
     
     // Calculate pagination
     const pageNum = parseInt(page);
-    const limitNum = parseInt(limit);
+    const limitNum = Math.min(parseInt(limit), 50); // OPTIMIZATION: Cap limit to prevent large queries
     const skip = (pageNum - 1) * limitNum;
     
-    // Get total count for pagination
-    const total = await Food.countDocuments(query);
-    
-    // Get meals with pagination
-    const meals = await Food.find(query)
+    // OPTIMIZATION: Use parallel queries for count and data
+    const [total, meals] = await Promise.all([
+      Food.countDocuments(query),
+      Food.find(query, {
+        // OPTIMIZATION: Only select necessary fields to reduce memory usage
+        name: 1,
+        course: 1,
+        nutritionalInfo: 1,
+        preparationTime: 1,
+        image: 1,
+        createdAt: 1
+      })
       .skip(skip)
       .limit(limitNum)
-      .sort({ createdAt: -1 }); // Sort by newest first
+      .sort({ createdAt: -1 }) // Sort by newest first
+      .lean() // OPTIMIZATION: Return plain objects instead of Mongoose documents
+    ]);
     
     // Return with pagination info
     res.json({

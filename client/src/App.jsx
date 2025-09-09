@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from 'styled-components';
 import theme from './theme';
@@ -11,25 +11,28 @@ import 'react-toastify/dist/ReactToastify.css';
 // Services
 import BackendKeepAlive from './services/keepAlive';
 
-// Layout
+// Layout and Loading components (loaded immediately)
 import Layout from './components/Layout';
+import Loading from './components/Loading';
 
-// Pages
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Home from './pages/Home';
-import MealPlan from './pages/MealPlan';
-import Quiz from './pages/Quiz';
-import About from './pages/About';
-import Consultation from './pages/Consultation';
-import Analytics from './pages/Analytics';
-import NutritionInfo from './pages/NutritionInfo';
-import Profile from './pages/Profile';
-import Recommendations from './pages/Recommendations';
-import NotFound from './pages/NotFound';
-import FoodExplorer from './pages/FoodExplorer';
-import Library from './pages/Library';
+// Lazy load heavy pages with GSAP, Leaflet, Chart.js dependencies
+const Landing = React.lazy(() => import('./pages/Landing'));
+const FoodExplorer = React.lazy(() => import('./pages/FoodExplorer'));
+const Analytics = React.lazy(() => import('./pages/Analytics'));
+
+// Lazy load other pages to reduce initial bundle size
+const Login = React.lazy(() => import('./pages/Login'));
+const Register = React.lazy(() => import('./pages/Register'));
+const Home = React.lazy(() => import('./pages/Home'));
+const MealPlan = React.lazy(() => import('./pages/MealPlan'));
+const Quiz = React.lazy(() => import('./pages/Quiz'));
+const About = React.lazy(() => import('./pages/About'));
+const Consultation = React.lazy(() => import('./pages/Consultation'));
+const NutritionInfo = React.lazy(() => import('./pages/NutritionInfo'));
+const Profile = React.lazy(() => import('./pages/Profile'));
+const Recommendations = React.lazy(() => import('./pages/Recommendations'));
+const NotFound = React.lazy(() => import('./pages/NotFound'));
+const Library = React.lazy(() => import('./pages/Library'));
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -91,80 +94,82 @@ function App() {
             theme="dark"
           />
           <Router>
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/" element={
-                <PublicRoute>
-                  <Landing />
-                </PublicRoute>
-              } />
-              <Route path="/login" element={
-                <PublicRoute>
-                  <Login />
-                </PublicRoute>
-              } />
-              <Route path="/register" element={
-                <PublicRoute>
-                  <Register />
-                </PublicRoute>
-              } />
-              <Route path="/about" element={<About />} />
+            <Suspense fallback={<Loading />}>
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/" element={
+                  <PublicRoute>
+                    <Landing />
+                  </PublicRoute>
+                } />
+                <Route path="/login" element={
+                  <PublicRoute>
+                    <Login />
+                  </PublicRoute>
+                } />
+                <Route path="/register" element={
+                  <PublicRoute>
+                    <Register />
+                  </PublicRoute>
+                } />
+                <Route path="/about" element={<About />} />
 
-              {/* Protected Routes */}
-              <Route path="/home" element={
-                <ProtectedRoute>
-                  <Home />
-                </ProtectedRoute>
-              } />
-              <Route path="/profile" element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              } />
-              <Route path="/quiz" element={
-                <ProtectedRoute>
-                  <Quiz />
-                </ProtectedRoute>
-              } />
-              <Route path="/meal-plan" element={
-                <ProtectedRoute>
-                  <MealPlan />
-                </ProtectedRoute>
-              } />
-              <Route path="/consultation" element={
-                <ProtectedRoute>
-                  <Consultation />
-                </ProtectedRoute>
-              } />
-              <Route path="/analytics" element={
-                <ProtectedRoute>
-                  <Analytics />
-                </ProtectedRoute>
-              } />
-              <Route path="/nutrition-info" element={
-                <ProtectedRoute>
-                  <NutritionInfo />
-                </ProtectedRoute>
-              } />
-              <Route path="/recommendations" element={
-                <ProtectedRoute>
-                  <Recommendations />
-                </ProtectedRoute>
-              } />
-              <Route path="/food-explorer" element={
-                <ProtectedRoute>
-                  <FoodExplorer />
-                </ProtectedRoute>
-              } />
-              <Route path="/library" element={
-                <PublicRoute>
-                  <Library />
-                </PublicRoute>
-              } />
+                {/* Protected Routes */}
+                <Route path="/home" element={
+                  <ProtectedRoute>
+                    <Home />
+                  </ProtectedRoute>
+                } />
+                <Route path="/profile" element={
+                  <ProtectedRoute>
+                    <Profile />
+                  </ProtectedRoute>
+                } />
+                <Route path="/quiz" element={
+                  <ProtectedRoute>
+                    <Quiz />
+                  </ProtectedRoute>
+                } />
+                <Route path="/meal-plan" element={
+                  <ProtectedRoute>
+                    <MealPlan />
+                  </ProtectedRoute>
+                } />
+                <Route path="/consultation" element={
+                  <ProtectedRoute>
+                    <Consultation />
+                  </ProtectedRoute>
+                } />
+                <Route path="/analytics" element={
+                  <ProtectedRoute>
+                    <Analytics />
+                  </ProtectedRoute>
+                } />
+                <Route path="/nutrition-info" element={
+                  <ProtectedRoute>
+                    <NutritionInfo />
+                  </ProtectedRoute>
+                } />
+                <Route path="/recommendations" element={
+                  <ProtectedRoute>
+                    <Recommendations />
+                  </ProtectedRoute>
+                } />
+                <Route path="/food-explorer" element={
+                  <ProtectedRoute>
+                    <FoodExplorer />
+                  </ProtectedRoute>
+                } />
+                <Route path="/library" element={
+                  <PublicRoute>
+                    <Library />
+                  </PublicRoute>
+                } />
 
-              {/* 404 Route */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+                {/* 404 Route */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </Router>
         </ToastProvider>
       </AuthProvider>

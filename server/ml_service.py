@@ -7,36 +7,59 @@ from sklearn.preprocessing import LabelEncoder
 import os
 from pymongo import MongoClient
 from bson import ObjectId
+import threading
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
 
-# MongoDB connection
+# MongoDB connection - OPTIMIZATION: Use connection pooling and singleton pattern
 MONGODB_URI: str = "mongodb+srv://vishalnyapathi214:5QgwpkLnDSoxkdvf@maindb.mx4soxz.mongodb.net/main?retryWrites=true&w=majority&appName=MainDB"
-mongo_client: Optional[MongoClient] = None
-db: Optional[Any] = None
+_mongo_client: Optional[MongoClient] = None
+_db: Optional[Any] = None
+_connection_lock = threading.Lock()
+
+
+def get_database_connection() -> Tuple[Optional[MongoClient], Optional[Any]]:
+    """Get or create MongoDB connection with connection pooling"""
+    global _mongo_client, _db
+    
+    if _mongo_client is None:
+        with _connection_lock:
+            # Double-check locking pattern
+            if _mongo_client is None:
+                try:
+                    # OPTIMIZATION: Configure connection pool settings
+                    _mongo_client = MongoClient(
+                        MONGODB_URI,
+                        maxPoolSize=10,  # Maximum connections in pool
+                        minPoolSize=2,   # Minimum connections in pool
+                        maxIdleTimeMS=30000,  # Close connections after 30s idle
+                        connectTimeoutMS=5000,  # Connection timeout
+                        serverSelectionTimeoutMS=5000  # Server selection timeout
+                    )
+                    _db = _mongo_client['main']
+                    # Test the connection
+                    _mongo_client.admin.command('ping')
+                    print("✅ Connected to MongoDB with connection pooling")
+                except Exception as e:
+                    print(f"❌ Failed to connect to MongoDB: {e}")
+                    _mongo_client = None
+                    _db = None
+    
+    return _mongo_client, _db
 
 
 def connect_to_mongodb() -> bool:
-    """Connect to MongoDB database"""
-    global mongo_client, db
-    try:
-        mongo_client = MongoClient(MONGODB_URI)
-        db = mongo_client['main']  # Use 'main' database
-        # Test the connection
-        mongo_client.admin.command('ping')
-        print("✅ Connected to MongoDB successfully")
-        return True
-    except Exception as e:
-        print(f"❌ Failed to connect to MongoDB: {e}")
-        return False
+    """Legacy function - now uses connection pooling"""
+    client, db = get_database_connection()
+    return client is not None and db is not None
 
 def get_user_from_db(user_id: str) -> Optional[Dict[str, Any]]:
-    """Fetch user data from MongoDB"""
-    global db
+    """Fetch user data from MongoDB with connection pooling"""
     try:
+        client, db = get_database_connection()
         if db is None:
-            connect_to_mongodb()
+            return None
         
         # Find user by ObjectId
         user = db.User.find_one({"_id": ObjectId(user_id)})
