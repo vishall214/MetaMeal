@@ -1,19 +1,27 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import styled from 'styled-components';
-import { 
-  FaChartLine, 
-  FaFire, 
-  FaUtensils, 
+import {
+  FaChartLine,
+  FaFire,
+  FaUtensils,
   FaCalendarWeek,
   FaArrowUp,
   FaArrowDown,
-  FaMinus
+  FaMinus,
 } from 'react-icons/fa';
 import { useAuth } from '../contexts/AuthContext';
 import { mealPlansAPI } from '../services/api';
 
 // OPTIMIZATION: Move constants outside component to prevent recreation
-const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEK_DAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 const AnalyticsContainer = styled.div`
   padding: 2rem;
@@ -76,10 +84,12 @@ const TrendIndicator = styled.div`
   align-items: center;
   gap: 0.25rem;
   font-size: 0.85rem;
-  color: ${props => 
-    props.trend === 'up' ? '#22c55e' : 
-    props.trend === 'down' ? '#ef4444' : 
-    'var(--text-muted)'};
+  color: ${props =>
+    props.trend === 'up'
+      ? '#22c55e'
+      : props.trend === 'down'
+      ? '#ef4444'
+      : 'var(--text-muted)'};
 `;
 
 const WeeklyChart = styled.div`
@@ -156,63 +166,66 @@ const Analytics = () => {
     avgCalories: 0,
     avgProtein: 0,
     weeklyProgress: [],
-    calorieGoal: 2000
+    calorieGoal: 2000,
   });
   const [loading, setLoading] = useState(true);
 
   // Calculate analytics from meal plan data
-  const calculateAnalytics = useCallback((mealPlans) => {
-    if (!mealPlans || mealPlans.length === 0) {
-      setAnalytics({
-        totalMeals: 0,
-        avgCalories: 0,
-        avgProtein: 0,
-        weeklyProgress: [],
-        calorieGoal: user?.profile?.calorieGoal || 2000
-      });
-      return;
-    }
-
-    const mostRecentPlan = mealPlans[0];
-    const meals = mostRecentPlan.meals || [];
-    
-    // Calculate totals
-    let totalCalories = 0;
-    let totalProtein = 0;
-    let totalMeals = meals.length;
-
-    meals.forEach(mealItem => {
-      const meal = mealItem.meal;
-      if (meal) {
-        totalCalories += Number(meal.calories) || 0;
-        totalProtein += Number(meal.protein) || 0;
+  const calculateAnalytics = useCallback(
+    mealPlans => {
+      if (!mealPlans || mealPlans.length === 0) {
+        setAnalytics({
+          totalMeals: 0,
+          avgCalories: 0,
+          avgProtein: 0,
+          weeklyProgress: [],
+          calorieGoal: user?.profile?.calorieGoal || 2000,
+        });
+        return;
       }
-    });
 
-    // OPTIMIZATION: Use pre-defined constant
-    const weeklyProgress = WEEK_DAYS.map(day => {
-      const dayMeals = meals.filter(meal => meal.day === day);
-      const dayCalories = dayMeals.reduce((sum, mealItem) => {
-        return sum + (Number(mealItem.meal?.calories) || 0);
-      }, 0);
-      
-      return {
-        day: day.slice(0, 3),
-        calories: dayCalories,
-        mealCount: dayMeals.length
-      };
-    });
+      const mostRecentPlan = mealPlans[0];
+      const meals = mostRecentPlan.meals || [];
 
-    const calorieGoal = user?.profile?.calorieGoal || 2000;
+      // Calculate totals
+      let totalCalories = 0;
+      let totalProtein = 0;
+      let totalMeals = meals.length;
 
-    setAnalytics({
-      totalMeals,
-      avgCalories: totalMeals > 0 ? Math.round(totalCalories / 7) : 0, // Daily average
-      avgProtein: totalMeals > 0 ? Math.round(totalProtein / 7) : 0, // Daily average
-      weeklyProgress,
-      calorieGoal
-    });
-  }, [user?.profile?.calorieGoal]);
+      meals.forEach(mealItem => {
+        const meal = mealItem.meal;
+        if (meal) {
+          totalCalories += Number(meal.calories) || 0;
+          totalProtein += Number(meal.protein) || 0;
+        }
+      });
+
+      // OPTIMIZATION: Use pre-defined constant
+      const weeklyProgress = WEEK_DAYS.map(day => {
+        const dayMeals = meals.filter(meal => meal.day === day);
+        const dayCalories = dayMeals.reduce((sum, mealItem) => {
+          return sum + (Number(mealItem.meal?.calories) || 0);
+        }, 0);
+
+        return {
+          day: day.slice(0, 3),
+          calories: dayCalories,
+          mealCount: dayMeals.length,
+        };
+      });
+
+      const calorieGoal = user?.profile?.calorieGoal || 2000;
+
+      setAnalytics({
+        totalMeals,
+        avgCalories: totalMeals > 0 ? Math.round(totalCalories / 7) : 0, // Daily average
+        avgProtein: totalMeals > 0 ? Math.round(totalProtein / 7) : 0, // Daily average
+        weeklyProgress,
+        calorieGoal,
+      });
+    },
+    [user?.profile?.calorieGoal]
+  );
 
   // Fetch analytics data
   const fetchAnalytics = useCallback(async () => {
@@ -238,11 +251,14 @@ const Analytics = () => {
     return 'stable';
   };
 
-  const getTrendIcon = (trend) => {
+  const getTrendIcon = trend => {
     switch (trend) {
-      case 'up': return <FaArrowUp />;
-      case 'down': return <FaArrowDown />;
-      default: return <FaMinus />;
+      case 'up':
+        return <FaArrowUp />;
+      case 'down':
+        return <FaArrowDown />;
+      default:
+        return <FaMinus />;
     }
   };
 
@@ -296,10 +312,7 @@ const Analytics = () => {
 
         <StatCard>
           <StatHeader>
-            <StatTitle>
-              💪
-              Daily Avg Protein
-            </StatTitle>
+            <StatTitle>💪 Daily Avg Protein</StatTitle>
           </StatHeader>
           <StatValue>{analytics.avgProtein}g</StatValue>
           <StatSubtext>Protein intake per day</StatSubtext>
@@ -325,14 +338,14 @@ const Analytics = () => {
           <FaChartLine />
           Weekly Calorie Distribution
         </ChartTitle>
-        
+
         {analytics.weeklyProgress.length > 0 ? (
           <ChartContainer>
             {analytics.weeklyProgress.map((day, index) => (
               <DayColumn key={index}>
                 <DayLabel>{day.day}</DayLabel>
                 <CalorieBar>
-                  <CalorieFill 
+                  <CalorieFill
                     percentage={(day.calories / analytics.calorieGoal) * 100}
                   />
                 </CalorieBar>

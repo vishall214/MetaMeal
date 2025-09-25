@@ -16,13 +16,15 @@ const getObjectIdString = obj => (obj._id ? obj._id.toString() : generateId());
  * @param {Object} profile - User profile with age, height, weight, gender, activityLevel
  * @returns {Object} Calculated nutrition goals
  */
-const calculateNutritionGoals = (profile) => {
+const calculateNutritionGoals = profile => {
   const { age, height, weight, gender, activityLevel } = profile;
-  
+
   if (!age || !height || !weight || !gender || !activityLevel) {
-    throw new Error('Missing profile information for nutrition goal calculation. Please complete your profile.');
+    throw new Error(
+      'Missing profile information for nutrition goal calculation. Please complete your profile.'
+    );
   }
-  
+
   // Calculate BMR using Harris-Benedict equation
   let bmr = 0;
   if (gender === 'male') {
@@ -30,7 +32,7 @@ const calculateNutritionGoals = (profile) => {
   } else {
     bmr = 447.593 + 9.247 * weight + 3.098 * height - 4.33 * age;
   }
-  
+
   // Activity multiplier
   const activityMultipliers = {
     sedentary: 1.2,
@@ -39,10 +41,10 @@ const calculateNutritionGoals = (profile) => {
     active: 1.725,
     very_active: 1.9,
   };
-  
+
   const multiplier = activityMultipliers[activityLevel] || 1.2;
   const calorieGoal = Math.round(bmr * multiplier);
-  
+
   return {
     calorieGoal,
     proteinGoal: Math.round((calorieGoal * 0.3) / 4), // 30% of calories from protein
@@ -62,9 +64,9 @@ const buildFoodQuery = (user, mealType, course) => {
   const userValidFilters = getUserValidFilters(user);
   const userFilters = user.profile?.filters || [];
   const dietaryPrefs = userFilters.filter(f => ['veg', 'non-veg'].includes(f));
-  
+
   let query = {};
-  
+
   // CRITICAL FIX: Proper MongoDB query logic for veg users
   if (dietaryPrefs.includes('veg')) {
     // For veg users: Include foods that have ANY of the valid filters AND ensure NO non-veg foods
@@ -78,14 +80,14 @@ const buildFoodQuery = (user, mealType, course) => {
     // For non-veg users: Simply include foods with any valid filters
     query.filter = { $in: userValidFilters };
   }
-  
+
   // Add course filter
   if (Array.isArray(course)) {
     query.course = { $in: course };
   } else {
     query.course = course;
   }
-  
+
   return query;
 };
 
@@ -97,18 +99,19 @@ const buildFoodQuery = (user, mealType, course) => {
  */
 const scoreFoodForMeal = (food, nutritionTargets) => {
   const { targetCalories, targetProtein, targetCarbs, targetFat } = nutritionTargets;
-  
+
   // Typecast all nutrition fields to number for safety
   const calories = Number(food.calories) || 0;
   const protein = Number(food.protein) || 0;
   const carbs = Number(food.carbs) || 0;
   const fats = Number(food.fats) || 0;
-  
-  const score = Math.abs(calories - targetCalories) +
-                Math.abs(protein - targetProtein) +
-                Math.abs(carbs - targetCarbs) +
-                Math.abs(fats - targetFat);
-  
+
+  const score =
+    Math.abs(calories - targetCalories) +
+    Math.abs(protein - targetProtein) +
+    Math.abs(carbs - targetCarbs) +
+    Math.abs(fats - targetFat);
+
   return {
     ...food,
     score,
@@ -122,11 +125,14 @@ const scoreFoodForMeal = (food, nutritionTargets) => {
  * @param {Object} selectedFood - Selected food from database
  * @returns {Object} Formatted meal data
  */
-const formatMealData = (selectedFood) => {
+const formatMealData = selectedFood => {
   return {
     _id: getObjectIdString(selectedFood),
     name: selectedFood.name || 'Unknown Meal',
-    photo: selectedFood.photo || selectedFood.image || 'https://via.placeholder.com/400x200?text=No+Image',
+    photo:
+      selectedFood.photo ||
+      selectedFood.image ||
+      'https://via.placeholder.com/400x200?text=No+Image',
     calories: Number(selectedFood.calories) || 0,
     course: selectedFood.course || 'Unknown',
     cookingTime: Number(selectedFood.cookingTime) || 30,
@@ -149,7 +155,7 @@ const formatMealData = (selectedFood) => {
  * @param {string} mealType - Type of meal
  * @returns {Object} Placeholder meal data
  */
-const createPlaceholderMeal = (mealType) => {
+const createPlaceholderMeal = mealType => {
   return {
     _id: generateId(),
     name: `${mealType.charAt(0).toUpperCase() + mealType.slice(1)} (Coming Soon)`,
@@ -181,43 +187,53 @@ const createPlaceholderMeal = (mealType) => {
  */
 const selectMealForSlot = async (user, mealType, nutritionTargets, course) => {
   const query = buildFoodQuery(user, mealType, course);
-  
+
   console.log(`[MealPlan] Query for ${mealType}: ${JSON.stringify(query)}`);
-  
+
   let foods = await Food.find(query).lean();
-  
-  console.log(`[MealPlan] Found ${foods.length} foods for ${mealType} matching dietary requirements`);
-  
+
+  console.log(
+    `[MealPlan] Found ${foods.length} foods for ${mealType} matching dietary requirements`
+  );
+
   if (foods.length === 0) {
     console.warn(`[MealPlan] No foods found for ${mealType} with dietary filters`);
-    
+
     // Fallback: try to find any food for this course
     const fallbackQuery = {
       course: Array.isArray(course) ? { $in: course } : course,
     };
     foods = await Food.find(fallbackQuery).lean();
-    
-    console.log(`[MealPlan] Fallback: Found ${foods.length} foods for ${mealType} without dietary filters`);
-    
+
+    console.log(
+      `[MealPlan] Fallback: Found ${foods.length} foods for ${mealType} without dietary filters`
+    );
+
     if (foods.length === 0) {
-      console.error(`[MealPlan] No foods available for ${mealType} course: ${JSON.stringify(course)}`);
+      console.error(
+        `[MealPlan] No foods available for ${mealType} course: ${JSON.stringify(
+          course
+        )}`
+      );
       return null;
     }
   }
-  
+
   // Filter foods based on user's dietary requirements with nutritional targets
-  const filteredFoods = foods.filter(food => 
+  const filteredFoods = foods.filter(food =>
     isFoodValidForUser(food, user, nutritionTargets)
   );
-  
-  console.log(`[MealPlan] ${filteredFoods.length} foods passed dietary and nutritional validation for ${mealType}`);
-  
+
+  console.log(
+    `[MealPlan] ${filteredFoods.length} foods passed dietary and nutritional validation for ${mealType}`
+  );
+
   if (filteredFoods.length === 0) {
     console.warn(`[MealPlan] No foods passed dietary validation for ${mealType}`);
     // Use original foods as last resort
     filteredFoods.push(...foods.slice(0, 5));
   }
-  
+
   // Score and select the best food
   const scoredFoods = filteredFoods
     .map(food => scoreFoodForMeal(food, nutritionTargets))
@@ -227,7 +243,7 @@ const selectMealForSlot = async (user, mealType, nutritionTargets, course) => {
       const bMatch = b.calorieMatch + b.proteinMatch;
       return aMatch - bMatch;
     });
-  
+
   // Select from top matches with some randomization
   const topMatches = scoredFoods.slice(0, Math.min(5, scoredFoods.length));
   return topMatches[Math.floor(Math.random() * topMatches.length)];
@@ -242,7 +258,7 @@ const selectMealForSlot = async (user, mealType, nutritionTargets, course) => {
  */
 const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
   const { day, date } = dayInfo;
-  
+
   // Meal distribution and course mapping
   const mealDistribution = {
     breakfast: 0.25,
@@ -250,29 +266,29 @@ const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
     snack: 0.1,
     dinner: 0.3,
   };
-  
+
   const mealTypeToCourse = {
     breakfast: 'breakfast',
     lunch: 'main course',
     snack: ['snacks', 'dessert'],
     dinner: 'main course',
   };
-  
+
   const dayMeals = [];
-  
+
   // OPTIMIZATION: Efficient Fisher-Yates shuffle utility
-  const shuffleArray = (array) => {
+  const shuffleArray = array => {
     for (let i = array.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [array[i], array[j]] = [array[j], array[i]];
     }
     return array;
   };
-  
+
   // Randomize meal order for the day
   const mealTypes = Object.entries(mealDistribution);
   shuffleArray(mealTypes);
-  
+
   for (const [mealType, percentage] of mealTypes) {
     const nutritionTargets = {
       targetCalories: Math.round(nutritionGoals.calorieGoal * percentage),
@@ -280,17 +296,17 @@ const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
       targetCarbs: Math.round(nutritionGoals.carbGoal * percentage),
       targetFat: Math.round(nutritionGoals.fatGoal * percentage),
     };
-    
+
     const selectedFood = await selectMealForSlot(
-      user, 
-      mealType, 
-      nutritionTargets, 
+      user,
+      mealType,
+      nutritionTargets,
       mealTypeToCourse[mealType]
     );
-    
+
     if (selectedFood) {
       console.log(`[MealPlan] Selected "${selectedFood.name}" for ${day} ${mealType}`);
-      
+
       dayMeals.push({
         day,
         date,
@@ -300,7 +316,7 @@ const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
       });
     } else {
       console.warn(`[MealPlan] Could not select food for ${day} ${mealType}`);
-      
+
       dayMeals.push({
         day,
         date,
@@ -310,7 +326,7 @@ const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
       });
     }
   }
-  
+
   return dayMeals;
 };
 
@@ -319,16 +335,16 @@ const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
  * @param {string} planType - 'weekly' or 'daily'
  * @returns {Object} Date range information
  */
-const calculateDateRange = (planType) => {
+const calculateDateRange = planType => {
   const now = new Date();
   const startDate = new Date(now);
   const endDate = new Date(now);
-  
+
   const daysToGenerate = planType === 'weekly' ? 7 : 1;
   if (planType === 'weekly') {
     endDate.setDate(endDate.getDate() + 6);
   }
-  
+
   return { startDate, endDate, daysToGenerate };
 };
 
@@ -339,13 +355,21 @@ const calculateDateRange = (planType) => {
  * @returns {Object} Day information
  */
 const getDayInfo = (startDate, dayIndex) => {
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const days = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ];
   const currentDay = startDate.getDay();
   const dayName = days[(currentDay + dayIndex) % 7];
-  
+
   const dayDate = new Date(startDate);
   dayDate.setDate(startDate.getDate() + dayIndex);
-  
+
   return { day: dayName, date: dayDate };
 };
 
@@ -359,20 +383,29 @@ const getDayInfo = (startDate, dayIndex) => {
  * @param {string} planType - Plan type
  * @returns {Object} Saved meal plan
  */
-const saveMealPlan = async (user, mealPlanItems, nutritionGoals, startDate, endDate, planType) => {
+const saveMealPlan = async (
+  user,
+  mealPlanItems,
+  nutritionGoals,
+  startDate,
+  endDate,
+  planType
+) => {
   // Deactivate existing meal plans
   await MealPlan.updateMany(
     { user: user._id, status: 'active' },
     { status: 'inactive' }
   );
-  
+
   const userDietaryFilters = (user.profile?.filters || []).filter(f =>
     ['veg', 'non-veg', 'diabetes', 'thyroid', 'high BP'].includes(f)
   );
-  
+
   const mealPlan = await MealPlan.create({
     user: user._id,
-    name: `${planType === 'weekly' ? 'Weekly' : 'Daily'} Plan - ${startDate.toLocaleDateString()}`,
+    name: `${
+      planType === 'weekly' ? 'Weekly' : 'Daily'
+    } Plan - ${startDate.toLocaleDateString()}`,
     startDate,
     endDate,
     status: 'active',
@@ -390,11 +423,11 @@ const saveMealPlan = async (user, mealPlanItems, nutritionGoals, startDate, endD
       meal: item.meal._id,
     })),
   });
-  
+
   console.log(`[MealPlan] Saving meal plan with ${mealPlan.meals.length} meals`);
   const savedMealPlan = await mealPlan.save();
   console.log(`[MealPlan] Successfully saved meal plan with ID: ${savedMealPlan._id}`);
-  
+
   return savedMealPlan;
 };
 
@@ -693,7 +726,7 @@ const generateMealPlan = asyncHandler(async (req, res) => {
     // Calculate date range
     const { startDate, endDate, daysToGenerate } = calculateDateRange(planType);
     const nutritionGoals = { calorieGoal, proteinGoal, carbGoal, fatGoal };
-    
+
     console.log(
       `[MealPlan] Will generate ${daysToGenerate} days starting from ${startDate.toDateString()}`
     );
@@ -714,11 +747,11 @@ const generateMealPlan = asyncHandler(async (req, res) => {
 
     // Save meal plan
     const savedMealPlan = await saveMealPlan(
-      user, 
-      mealPlanItems, 
-      nutritionGoals, 
-      startDate, 
-      endDate, 
+      user,
+      mealPlanItems,
+      nutritionGoals,
+      startDate,
+      endDate,
       planType
     );
 
