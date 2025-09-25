@@ -35,25 +35,25 @@ const getUserAnalytics = async (req, res) => {
       });
     }
 
-    const data = analyticsResult[0];
+    const aggregatedStats = analyticsResult[0];
 
     // Calculate averages
     const analytics = {
-      totalMeals: data.totalMeals,
+      totalMeals: aggregatedStats.totalMeals,
       averageCalories:
-        Math.round((data.totalCalories / data.totalMeals) * 100) / 100,
+        Math.round((aggregatedStats.totalCalories / aggregatedStats.totalMeals) * 100) / 100,
       averageProtein:
-        Math.round((data.totalProtein / data.totalMeals) * 100) / 100,
-      averageCarbs: Math.round((data.totalCarbs / data.totalMeals) * 100) / 100,
-      averageFat: Math.round((data.totalFat / data.totalMeals) * 100) / 100,
+        Math.round((aggregatedStats.totalProtein / aggregatedStats.totalMeals) * 100) / 100,
+      averageCarbs: Math.round((aggregatedStats.totalCarbs / aggregatedStats.totalMeals) * 100) / 100,
+      averageFat: Math.round((aggregatedStats.totalFat / aggregatedStats.totalMeals) * 100) / 100,
 
       // OPTIMIZATION 2: Process category/tag counts more efficiently
-      mealTypes: data.categories.flat().reduce((acc, category) => {
+      mealTypes: aggregatedStats.categories.flat().reduce((acc, category) => {
         acc[category] = (acc[category] || 0) + 1;
         return acc;
       }, {}),
 
-      tags: data.tags.flat().reduce((acc, tag) => {
+      tags: aggregatedStats.tags.flat().reduce((acc, tag) => {
         acc[tag] = (acc[tag] || 0) + 1;
         return acc;
       }, {}),
