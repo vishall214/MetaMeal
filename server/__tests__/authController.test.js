@@ -16,24 +16,26 @@ describe('Auth Controller', () => {
   beforeEach(() => {
     mockReq = {
       body: {},
-      user: null
+      user: null,
     };
     mockRes = {
       status: jest.fn().mockReturnThis(),
-      json: jest.fn().mockReturnThis()
+      json: jest.fn().mockReturnThis(),
     };
-    
+
     jest.clearAllMocks();
   });
 
   describe('JWT Token Generation', () => {
     test('should generate valid JWT token', () => {
       const userId = '507f1f77bcf86cd799439011';
-      const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '30d' });
-      
+      const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, {
+        expiresIn: '30d',
+      });
+
       expect(token).toBeDefined();
       expect(typeof token).toBe('string');
-      
+
       // Verify token can be decoded
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       expect(decoded.id).toBe(userId);
@@ -45,7 +47,7 @@ describe('Auth Controller', () => {
       username: 'testuser',
       email: 'test@example.com',
       password: 'password123',
-      name: 'Test User'
+      name: 'Test User',
     };
 
     test('should fail registration with missing fields', async () => {
@@ -56,14 +58,14 @@ describe('Auth Controller', () => {
       expect(mockRes.status).toHaveBeenCalledWith(400);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'Please provide all required fields'
+        error: 'Please provide all required fields',
       });
     });
 
     test('should handle existing user check', async () => {
       const existingUser = {
         email: 'test@example.com',
-        username: 'differentuser'
+        username: 'differentuser',
       };
       User.findOne.mockResolvedValue(existingUser);
 
@@ -72,10 +74,7 @@ describe('Auth Controller', () => {
       await register(mockReq, mockRes);
 
       expect(User.findOne).toHaveBeenCalledWith({
-        $or: [
-          { email: 'test@example.com' },
-          { username: 'testuser' }
-        ]
+        $or: [{ email: 'test@example.com' }, { username: 'testuser' }],
       });
       expect(mockRes.status).toHaveBeenCalledWith(400);
     });
@@ -90,7 +89,7 @@ describe('Auth Controller', () => {
       expect(mockRes.status).toHaveBeenCalledWith(500);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'Registration failed. Please try again.'
+        error: 'Registration failed. Please try again.',
       });
     });
   });
@@ -104,19 +103,19 @@ describe('Auth Controller', () => {
       expect(mockRes.status).toHaveBeenCalledWith(400);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'Please provide both email and password'
+        error: 'Please provide both email and password',
       });
     });
 
     test('should fail login with non-existent email', async () => {
       // Mock the chained select method
       User.findOne.mockReturnValue({
-        select: jest.fn().mockResolvedValue(null)
+        select: jest.fn().mockResolvedValue(null),
       });
-      
+
       mockReq.body = {
         email: 'nonexistent@example.com',
-        password: 'password123'
+        password: 'password123',
       };
 
       await login(mockReq, mockRes);
@@ -124,7 +123,7 @@ describe('Auth Controller', () => {
       expect(mockRes.status).toHaveBeenCalledWith(401);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'Invalid credentials'
+        error: 'Invalid credentials',
       });
     });
 
@@ -132,18 +131,18 @@ describe('Auth Controller', () => {
       const mockUser = {
         _id: '507f1f77bcf86cd799439011',
         email: 'test@example.com',
-        password: 'hashedpassword'
+        password: 'hashedpassword',
       };
-      
+
       // Mock the chained select method
       User.findOne.mockReturnValue({
-        select: jest.fn().mockResolvedValue(mockUser)
+        select: jest.fn().mockResolvedValue(mockUser),
       });
       bcrypt.compare.mockResolvedValue(false); // Wrong password
 
       mockReq.body = {
         email: 'test@example.com',
-        password: 'wrongpassword'
+        password: 'wrongpassword',
       };
 
       await login(mockReq, mockRes);
@@ -152,7 +151,7 @@ describe('Auth Controller', () => {
       expect(mockRes.status).toHaveBeenCalledWith(401);
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
-        error: 'Invalid credentials'
+        error: 'Invalid credentials',
       });
     });
   });

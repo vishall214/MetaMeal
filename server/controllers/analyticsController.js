@@ -1,5 +1,5 @@
-const User = require("../models/User");
-const Food = require("../models/Food");
+const User = require('../models/User');
+const Food = require('../models/Food');
 
 // Get user analytics
 const getUserAnalytics = async (req, res) => {
@@ -13,12 +13,12 @@ const getUserAnalytics = async (req, res) => {
         $group: {
           _id: null,
           totalMeals: { $sum: 1 },
-          totalCalories: { $sum: "$nutritionalInfo.calories" },
-          totalProtein: { $sum: "$nutritionalInfo.protein" },
-          totalCarbs: { $sum: "$nutritionalInfo.carbs" },
-          totalFat: { $sum: "$nutritionalInfo.fat" },
-          categories: { $push: "$categories" },
-          tags: { $push: "$tags" },
+          totalCalories: { $sum: '$nutritionalInfo.calories' },
+          totalProtein: { $sum: '$nutritionalInfo.protein' },
+          totalCarbs: { $sum: '$nutritionalInfo.carbs' },
+          totalFat: { $sum: '$nutritionalInfo.fat' },
+          categories: { $push: '$categories' },
+          tags: { $push: '$tags' },
         },
       },
     ]);
@@ -41,11 +41,16 @@ const getUserAnalytics = async (req, res) => {
     const analytics = {
       totalMeals: aggregatedStats.totalMeals,
       averageCalories:
-        Math.round((aggregatedStats.totalCalories / aggregatedStats.totalMeals) * 100) / 100,
+        Math.round((aggregatedStats.totalCalories / aggregatedStats.totalMeals) * 100) /
+        100,
       averageProtein:
-        Math.round((aggregatedStats.totalProtein / aggregatedStats.totalMeals) * 100) / 100,
-      averageCarbs: Math.round((aggregatedStats.totalCarbs / aggregatedStats.totalMeals) * 100) / 100,
-      averageFat: Math.round((aggregatedStats.totalFat / aggregatedStats.totalMeals) * 100) / 100,
+        Math.round((aggregatedStats.totalProtein / aggregatedStats.totalMeals) * 100) /
+        100,
+      averageCarbs:
+        Math.round((aggregatedStats.totalCarbs / aggregatedStats.totalMeals) * 100) /
+        100,
+      averageFat:
+        Math.round((aggregatedStats.totalFat / aggregatedStats.totalMeals) * 100) / 100,
 
       // OPTIMIZATION 2: Process category/tag counts more efficiently
       mealTypes: aggregatedStats.categories.flat().reduce((acc, category) => {
@@ -83,16 +88,16 @@ const getMealAnalytics = async (req, res) => {
         meals.reduce((acc, meal) => acc + meal.nutritionalInfo.carbs, 0) /
           meals.length || 0,
       averageFat:
-        meals.reduce((acc, meal) => acc + meal.nutritionalInfo.fat, 0) /
-          meals.length || 0,
+        meals.reduce((acc, meal) => acc + meal.nutritionalInfo.fat, 0) / meals.length ||
+        0,
       mealTypes: meals.reduce((acc, meal) => {
-        meal.categories.forEach((category) => {
+        meal.categories.forEach(category => {
           acc[category] = (acc[category] || 0) + 1;
         });
         return acc;
       }, {}),
       tags: meals.reduce((acc, meal) => {
-        meal.tags.forEach((tag) => {
+        meal.tags.forEach(tag => {
           acc[tag] = (acc[tag] || 0) + 1;
         });
         return acc;

@@ -15,11 +15,14 @@ describe('GoalCalculationService', () => {
     });
 
     test('should calculate BMR for other gender as average', () => {
-      const age = 30, height = 170, weight = 65, gender = 'other';
-      const maleBMR = 88.362 + (13.397 * 65) + (4.799 * 170) - (5.677 * 30);
-      const femaleBMR = 447.593 + (9.247 * 65) + (3.098 * 170) - (4.330 * 30);
+      const age = 30,
+        height = 170,
+        weight = 65,
+        gender = 'other';
+      const maleBMR = 88.362 + 13.397 * 65 + 4.799 * 170 - 5.677 * 30;
+      const femaleBMR = 447.593 + 9.247 * 65 + 3.098 * 170 - 4.33 * 30;
       const expected = Math.round((maleBMR + femaleBMR) / 2);
-      
+
       const result = GoalCalculationService.calculateBMR(age, height, weight, gender);
       expect(result).toBe(expected);
     });
@@ -29,7 +32,9 @@ describe('GoalCalculationService', () => {
         'Missing required demographic data for BMR calculation'
       );
       expect(() => GoalCalculationService.calculateBMR(30, null, 70, 'male')).toThrow();
-      expect(() => GoalCalculationService.calculateBMR(30, 175, null, 'male')).toThrow();
+      expect(() =>
+        GoalCalculationService.calculateBMR(30, 175, null, 'male')
+      ).toThrow();
     });
   });
 
@@ -62,37 +67,50 @@ describe('GoalCalculationService', () => {
   describe('adjustCaloriesForGoals', () => {
     test('should reduce calories for weight loss goal', () => {
       const tdee = 2000;
-      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, ['weight_loss']);
+      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, [
+        'weight_loss',
+      ]);
       expect(result).toBe(1500); // 2000 - 500
     });
 
     test('should increase calories for weight gain goal', () => {
       const tdee = 2000;
-      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, ['weight_gain']);
+      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, [
+        'weight_gain',
+      ]);
       expect(result).toBe(2500); // 2000 + 500
     });
 
     test('should increase calories for muscle gain goal', () => {
       const tdee = 2000;
-      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, ['muscle_gain']);
+      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, [
+        'muscle_gain',
+      ]);
       expect(result).toBe(2300); // 2000 + 300
     });
 
     test('should maintain calories for maintenance goal', () => {
       const tdee = 2000;
-      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, ['maintain_weight']);
+      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, [
+        'maintain_weight',
+      ]);
       expect(result).toBe(2000); // No change
     });
 
     test('should combine multiple goals correctly', () => {
       const tdee = 2000;
-      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, ['muscle_gain', 'weight_loss']);
+      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, [
+        'muscle_gain',
+        'weight_loss',
+      ]);
       expect(result).toBe(1800); // 2000 + 300 - 500 = 1800
     });
 
     test('should enforce minimum safe calories', () => {
       const tdee = 1400;
-      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, ['weight_loss']);
+      const result = GoalCalculationService.adjustCaloriesForGoals(tdee, [
+        'weight_loss',
+      ]);
       expect(result).toBe(1200); // Should not go below 1200
     });
 
@@ -110,12 +128,20 @@ describe('GoalCalculationService', () => {
     });
 
     test('should calculate higher protein for muscle gain goal', () => {
-      const result = GoalCalculationService.calculateProteinGoal(70, ['muscle_gain'], 'sedentary');
+      const result = GoalCalculationService.calculateProteinGoal(
+        70,
+        ['muscle_gain'],
+        'sedentary'
+      );
       expect(result).toBe(154); // 70 * 2.2
     });
 
     test('should calculate protein for weight loss goal', () => {
-      const result = GoalCalculationService.calculateProteinGoal(70, ['weight_loss'], 'sedentary');
+      const result = GoalCalculationService.calculateProteinGoal(
+        70,
+        ['weight_loss'],
+        'sedentary'
+      );
       expect(result).toBe(112); // 70 * 1.6
     });
 
@@ -125,7 +151,11 @@ describe('GoalCalculationService', () => {
     });
 
     test('should combine goal adjustments with activity bonus', () => {
-      const result = GoalCalculationService.calculateProteinGoal(70, ['muscle_gain'], 'very_active');
+      const result = GoalCalculationService.calculateProteinGoal(
+        70,
+        ['muscle_gain'],
+        'very_active'
+      );
       expect(result).toBe(175); // 70 * (2.2 + 0.3)
     });
   });
