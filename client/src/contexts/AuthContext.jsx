@@ -27,13 +27,13 @@ export const AuthProvider = ({ children }) => {
       try {
         // Set default authorization header
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        
+
         // Verify token by fetching user data
         const response = await api.get('/auth/me');
         if (response.data.success) {
           setUser({
             ...response.data.user,
-            token
+            token,
           });
         } else {
           // Clear invalid token
@@ -55,14 +55,11 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      console.log('Attempting login for:', email);
-      const response = await api.post('/auth/login', { 
+      const response = await api.post('/auth/login', {
         email: email.toLowerCase(),
-        password 
+        password,
       });
-      
-      console.log('Login response:', response.data);
-      
+
       if (response.data.success) {
         const { token, user: userData } = response.data;
         // Set token in localStorage
@@ -72,7 +69,7 @@ export const AuthProvider = ({ children }) => {
         // Set user in state with token
         const updatedUser = {
           ...userData,
-          token
+          token,
         };
         setUser(updatedUser);
         return { success: true, user: updatedUser };
@@ -80,25 +77,22 @@ export const AuthProvider = ({ children }) => {
         console.error('Login failed:', response.data.error);
         return {
           success: false,
-          error: response.data.error || 'Login failed'
+          error: response.data.error || 'Login failed',
         };
       }
     } catch (error) {
       console.error('Login error:', error.response?.data || error);
       return {
         success: false,
-        error: error.response?.data?.error || 'An error occurred during login'
+        error: error.response?.data?.error || 'An error occurred during login',
       };
     }
   };
 
-  const register = async (userData) => {
+  const register = async userData => {
     try {
-      console.log('Attempting registration:', { ...userData, password: '***' });
       const response = await api.post('/auth/register', userData);
-      
-      console.log('Registration response:', response.data);
-      
+
       if (response.data.success) {
         const { token, user } = response.data;
         localStorage.setItem('token', token);
@@ -109,14 +103,14 @@ export const AuthProvider = ({ children }) => {
         console.error('Registration failed:', response.data.error);
         return {
           success: false,
-          error: response.data.error || 'Registration failed'
+          error: response.data.error || 'Registration failed',
         };
       }
     } catch (error) {
       console.error('Registration error:', error.response?.data || error);
       return {
         success: false,
-        error: error.response?.data?.error || 'An error occurred during registration'
+        error: error.response?.data?.error || 'An error occurred during registration',
       };
     }
   };
@@ -129,7 +123,7 @@ export const AuthProvider = ({ children }) => {
     window.location.href = '/';
   };
 
-  const updateProfile = async (userData) => {
+  const updateProfile = async userData => {
     try {
       const response = await api.put('/users/profile', userData);
       setUser(response.data);
@@ -138,7 +132,8 @@ export const AuthProvider = ({ children }) => {
       console.error('Profile update error:', error);
       return {
         success: false,
-        error: error.response?.data?.message || 'An error occurred while updating profile'
+        error:
+          error.response?.data?.message || 'An error occurred while updating profile',
       };
     }
   };
@@ -149,12 +144,10 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
-    updateProfile
+    updateProfile,
   };
 
   return (
-    <AuthContext.Provider value={value}>
-      {!loading && children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={value}>{!loading && children}</AuthContext.Provider>
   );
 };

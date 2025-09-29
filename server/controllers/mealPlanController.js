@@ -188,26 +188,14 @@ const createPlaceholderMeal = mealType => {
 const selectMealForSlot = async (user, mealType, nutritionTargets, course) => {
   const query = buildFoodQuery(user, mealType, course);
 
-  console.log(`[MealPlan] Query for ${mealType}: ${JSON.stringify(query)}`);
-
   let foods = await Food.find(query).lean();
 
-  console.log(
-    `[MealPlan] Found ${foods.length} foods for ${mealType} matching dietary requirements`
-  );
-
   if (foods.length === 0) {
-    console.warn(`[MealPlan] No foods found for ${mealType} with dietary filters`);
-
     // Fallback: try to find any food for this course
     const fallbackQuery = {
       course: Array.isArray(course) ? { $in: course } : course,
     };
     foods = await Food.find(fallbackQuery).lean();
-
-    console.log(
-      `[MealPlan] Fallback: Found ${foods.length} foods for ${mealType} without dietary filters`
-    );
 
     if (foods.length === 0) {
       console.error(
@@ -224,12 +212,7 @@ const selectMealForSlot = async (user, mealType, nutritionTargets, course) => {
     isFoodValidForUser(food, user, nutritionTargets)
   );
 
-  console.log(
-    `[MealPlan] ${filteredFoods.length} foods passed dietary and nutritional validation for ${mealType}`
-  );
-
   if (filteredFoods.length === 0) {
-    console.warn(`[MealPlan] No foods passed dietary validation for ${mealType}`);
     // Use original foods as last resort
     filteredFoods.push(...foods.slice(0, 5));
   }
@@ -305,8 +288,6 @@ const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
     );
 
     if (selectedFood) {
-      console.log(`[MealPlan] Selected "${selectedFood.name}" for ${day} ${mealType}`);
-
       dayMeals.push({
         day,
         date,
@@ -315,7 +296,7 @@ const generateDayMeals = async (user, dayInfo, nutritionGoals) => {
         targetNutrition: nutritionTargets,
       });
     } else {
-      console.warn(`[MealPlan] Could not select food for ${day} ${mealType}`);
+      // Could not select food for this meal type
 
       dayMeals.push({
         day,
@@ -424,9 +405,7 @@ const saveMealPlan = async (
     })),
   });
 
-  console.log(`[MealPlan] Saving meal plan with ${mealPlan.meals.length} meals`);
   const savedMealPlan = await mealPlan.save();
-  console.log(`[MealPlan] Successfully saved meal plan with ID: ${savedMealPlan._id}`);
 
   return savedMealPlan;
 };
@@ -658,12 +637,6 @@ const isFoodValidForUser = (food, user, nutritionalTargets = null) => {
   }
 
   const finalDecision = hasValidFilter && isNutritionallyAppropriate;
-
-  console.log(`[Filter] Food "${food.name}" filters: ${JSON.stringify(foodFilters)}`);
-  console.log(`[Filter] User valid filters: ${JSON.stringify(userValidFilters)}`);
-  console.log(`[Filter] Has valid filter: ${hasValidFilter}`);
-  console.log(`[Filter] Nutritionally appropriate: ${isNutritionallyAppropriate}`);
-  console.log(`[Filter] Final decision: ${finalDecision ? '✅ VALID' : '❌ INVALID'}`);
 
   return finalDecision;
 };

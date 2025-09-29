@@ -53,7 +53,7 @@ MetaMeal/
 ├── server/                # Express.js backend
 │   ├── controllers/       # Request handlers
 │   ├── models/           # MongoDB schemas
-│   ├── routes/           # API route definitions  
+│   ├── routes/           # API route definitions
 │   ├── middlewares/      # Custom middleware
 │   ├── services/         # Business logic
 │   ├── config/           # Configuration files
@@ -66,6 +66,7 @@ MetaMeal/
 ## 🛠️ Development
 
 ### Local Development
+
 ```bash
 # Start the development servers
 cd server && npm run dev     # Backend on :10000
@@ -74,11 +75,12 @@ cd server && python ml_service.py  # ML service on :5000
 ```
 
 ### Testing
+
 ```bash
 # Server tests
 cd server && npm test
 
-# Client tests  
+# Client tests
 cd client && npm test
 
 # Test coverage
@@ -86,6 +88,7 @@ npm run test:coverage
 ```
 
 ### Code Quality
+
 ```bash
 # Linting and formatting
 npm run lint:fix
@@ -96,6 +99,7 @@ black . && isort .
 ```
 
 ## 🔧 Configuration
+
 ## 🔧 Configuration
 
 ### Environment Variables
@@ -103,6 +107,7 @@ black . && isort .
 Create `.env` files for local development:
 
 **Server (`server/.env`):**
+
 ```bash
 NODE_ENV=development
 PORT=10000
@@ -112,6 +117,7 @@ CORS_ORIGIN=http://localhost:3000
 ```
 
 **Client (`client/.env`):**
+
 ```bash
 REACT_APP_API_URL=http://localhost:10000
 REACT_APP_ENVIRONMENT=development
@@ -122,7 +128,7 @@ REACT_APP_ENVIRONMENT=development
 ## 🧪 Testing Strategy
 
 - **Unit Tests**: Jest for both frontend and backend
-- **Integration Tests**: API endpoint testing with supertest  
+- **Integration Tests**: API endpoint testing with supertest
 - **Component Tests**: React Testing Library for UI components
 - **End-to-End Tests**: Manual testing workflows documented
 
@@ -135,6 +141,7 @@ REACT_APP_ENVIRONMENT=development
 ## 🔒 Security
 
 Recent security audit completed with the following measures:
+
 - JWT-based authentication with secure token generation
 - Input validation and sanitization
 - MongoDB injection protection via Mongoose ORM
@@ -150,9 +157,10 @@ Recent security audit completed with the following measures:
 5. **Submit a Pull Request**: With detailed description of changes
 
 ### Branch Naming Convention
+
 ```bash
 cleanup/fix-security-vulnerabilities  # Code maintenance
-feature/user-dashboard-analytics       # New features  
+feature/user-dashboard-analytics       # New features
 bugfix/authentication-token-expiry     # Bug fixes
 docs/update-setup-guide               # Documentation
 ```
